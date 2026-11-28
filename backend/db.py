@@ -8,14 +8,32 @@ Every route file uses these helpers, so connection settings live in one spot:
               used for long tables (traffic history, forecasts): no repeated keys,
               and the frontend can rebuild a pandas DataFrame with the same columns.
 """
+import gzip
+import shutil
 import sqlite3
 from contextlib import contextmanager
+from pathlib import Path
 
 from fastapi import HTTPException
 
 from backend.database import DB_PATH   # backend/traffic.db
 
 TIME_FMT = "%Y-%m-%d %H:%M:%S"          # how datetimes are stored in SQLite
+
+# Compressed copy of the database for servers (traffic.db itself is too large for GitHub).
+PACKED_DB = Path(__file__).resolve().parent / "traffic.db.gz"
+
+
+def unpack_database():
+    """On a server: build traffic.db from traffic.db.gz the first time the API starts.
+    Does nothing when the database already exists (your PC, or a server that already has it)."""
+    if DB_PATH.exists() or not PACKED_DB.exists():
+        return
+    DB_PATH.parent.mkdir(parents=True, exist_ok=True)
+    part = DB_PATH.with_name(DB_PATH.name + ".part")    # renamed only when complete
+    with gzip.open(PACKED_DB, "rb") as src, open(part, "wb") as dst:
+        shutil.copyfileobj(src, dst, 1024 * 1024)
+    part.replace(DB_PATH)
 
 
 def _require_db():
