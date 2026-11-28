@@ -24,7 +24,7 @@ setup_admin_page(PAGE_TITLE, "🚨", "anomaly.css")
 
 # Arriving from another page: start empty (no old image, result or error).
 if st.session_state.get("ct_previous_page") != PAGE_TITLE:
-    for _key in ("anomaly_file", "anomaly_result", "anomaly_error", "anomaly_upload_name", "anomaly_pick"):
+    for _key in ("anomaly_file", "anomaly_result", "anomaly_error", "anomaly_upload_name"):
         st.session_state.pop(_key, None)
 
 def pick_file():
@@ -106,11 +106,6 @@ def camera_folders():
     return found
 
 
-def folder_files(folder):
-    """Images and videos in one camera folder, sorted by name."""
-    return sorted((p for p in folder.iterdir() if media_kind(p)), key=lambda p: p.name.lower())
-
-
 def camera_text(cam_id, cam_name):
     return f"CAM {cam_id:03d} · {cam_name}" if cam_id is not None else "Uploaded file"
 
@@ -142,8 +137,8 @@ with st.container(key="anomaly_workspace"):
                 on_click=choose_file, help="Opens the Camera folder",
             )
 
-        # Online (HOSTED) the Windows dialog can't open (the server has no screen), so the page lists
-        # the same camera folders itself: pick a camera, then one of its images or videos.
+        # Online (HOSTED) the Windows dialog can't open (the server has no screen): pick the camera
+        # (one per camera folder), then upload an image or video. It is logged under that camera.
         if HOSTED or st.session_state.get("picker_unavailable"):
             folders = camera_folders()
             cameras = ({i: camera_info(f / "frame.jpg")[1] for i, f in folders.items()}
@@ -152,22 +147,9 @@ with st.container(key="anomaly_workspace"):
                 "Camera", list(cameras) or [None], key="anomaly_cam",
                 format_func=lambda i: f"CAM {i:03d} · {cameras[i]}" if i is not None else "No cameras found",
             )
-            n = st.session_state.get("anomaly_upload_n", 0)   # changes when the red X clears the file
-
-            if cam_id in folders:
-                chosen = selectbox(
-                    "Footage", [None, *folder_files(folders[cam_id])], key=f"anomaly_footage_{cam_id}_{n}",
-                    format_func=lambda f: "Select an image or video…" if f is None else f.name,
-                )
-                # New camera or new file picked: show that file (or nothing until a file is picked).
-                if st.session_state.get("anomaly_pick") != (cam_id, chosen):
-                    st.session_state["anomaly_pick"] = (cam_id, chosen)
-                    set_file(str(chosen) if chosen else None)
-
-            # Optional: an image or video from your own computer, logged under the camera above.
             uploaded = st.file_uploader(
-                "Or upload your own image / video", type=[t.strip(".") for t in IMAGE_TYPES + VIDEO_TYPES],
-                key=f"anomaly_upload_{n}",
+                "Image or video", type=[t.strip(".") for t in IMAGE_TYPES + VIDEO_TYPES],
+                key=f"anomaly_upload_{st.session_state.get('anomaly_upload_n', 0)}",
             )
             # Save again when a new file is uploaded or the camera changes.
             upload_id = (uploaded.name, uploaded.size, cam_id) if uploaded is not None else None
@@ -197,7 +179,7 @@ with st.container(key="anomaly_workspace"):
             st.markdown(
                 '<div class="ct-src-card ct-src-empty">'
                 '<div class="ct-src-place">No file selected</div>'
-                f'<div class="ct-src-note">{"Pick a camera, then one of its images or videos." if HOSTED else "Choose a frame or clip from one of the camera folders."}</div>'
+                f'<div class="ct-src-note">{"Pick the camera, then upload an image or video." if HOSTED else "Choose a frame or clip from one of the camera folders."}</div>'
                 "</div>",
                 unsafe_allow_html=True,
             )
@@ -248,7 +230,7 @@ with st.container(key="anomaly_workspace"):
                 st.button("✕", key="anomaly_clear", help="Remove this file", on_click=clear_file)
             if not file_path:
                 if HOSTED:
-                    folder_note = "Pick a camera and one of its images or videos on the right."
+                    folder_note = "Pick the camera on the right, then upload an image or video from it."
                 elif CAMERA_DIR.is_dir():
                     folder_note = "Opens the <strong>Camera</strong> folder with all four road cameras."
                 else:
