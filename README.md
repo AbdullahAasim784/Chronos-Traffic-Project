@@ -104,8 +104,8 @@ The two parts are hosted separately and talk over HTTPS:
   and `DB_PATH=/data/traffic.db`, new anomaly alerts are kept across redeploys.
 - **Backend settings (Railway variables):** `SECRET_KEY` (any long random text), `DB_PATH`.
 - **Frontend setting (Streamlit secrets):** `API_BASE_URL = "https://<your-api>.up.railway.app"`.
-  When it isn't localhost, the anomaly page lists the camera folders in dropdowns instead of opening a
-  Windows file window.
+  When it isn't localhost, the anomaly page shows a camera dropdown and an upload box instead of
+  opening a Windows file window.
 
 ## Project structure
 
@@ -183,8 +183,8 @@ Chronos-Traffic-Project/
 The model runs in the frontend (`utils/anomaly_model.py`), loaded once and kept in memory.
 Each folder in `camera/` stands for one road camera (`camera001_Karsaz_Rd` = camera 1, Karsaz Rd).
 On your PC, **Choose Image / Video** opens that folder in a Windows file window. On the hosted app
-(no screen on the server) the page lists the same folders itself: pick a **Camera**, then one of
-its **Footage** files; an examiner can also upload their own image, logged under the chosen camera.
+(no screen on the server) the page lists the same folders as a **Camera** dropdown; pick one and
+upload an image or video, and the result is logged under that camera.
 Videos are sampled at 4 frames per second. Only the result (camera, class, confidence) is sent to
 the backend to be stored as an alert. Normal traffic is not logged, and the same camera and class
 within 10 minutes is not saved twice.

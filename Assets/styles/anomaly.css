@@ -57,6 +57,20 @@
 /* ---------- Controls (right, 30%) ----------
    Same height as the preview; content sits slightly above the middle. */
 .st-key-anomaly_controls {min-height:440px;justify-content:center;padding-bottom:2.5rem;gap:.85rem;}
+/* Upload box (hosted app): same dark card, border and gold accent as the dropdowns */
+.st-key-anomaly_controls [data-testid="stFileUploaderDropzone"] {
+  display:flex;flex-direction:column;align-items:stretch;gap:.55rem;padding:.75rem;
+  background:#132036;border:1px dashed #263c58;border-radius:12px;transition:border-color .2s ease;}
+.st-key-anomaly_controls [data-testid="stFileUploaderDropzone"]:hover {border-color:#f5bd57;}
+.st-key-anomaly_controls [data-testid="stFileUploaderDropzone"] button {
+  width:100%;min-height:2.3rem;justify-content:center;border-radius:10px;font-weight:700;
+  background:rgba(245,189,87,.08);border:1px solid rgba(245,189,87,.4);color:#f5bd57;transition:background .2s ease;}
+.st-key-anomaly_controls [data-testid="stFileUploaderDropzone"] button:hover {background:rgba(245,189,87,.16);border-color:#f5bd57;color:#f5bd57;}
+.st-key-anomaly_controls [data-testid="stFileUploaderDropzoneInstructions"] {margin:0;}
+.st-key-anomaly_controls [data-testid="stFileUploaderDropzoneInstructions"] span {
+  display:block;font-size:.72rem;line-height:1.45;color:#7f97b6;white-space:normal;text-align:center;}
+.st-key-anomaly_controls [data-testid="stFileUploaderFile"] {background:#132036;border:1px solid #263c58;border-radius:10px;padding:.4rem .6rem;}
+
 /* extra space between the file card and the Analyze button */
 .st-key-anomaly_analyze {margin-top:.75rem;}
 .st-key-anomaly_choose button {

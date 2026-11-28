@@ -19,13 +19,14 @@
 
 
 /* ---------- Font: Plus Jakarta Sans, stored in the project (static/fonts/) ----------
-   Served by Streamlit at /app/static/... (enableStaticServing in .streamlit/config.toml),
-   so the font works offline too, e.g. during the viva without internet. */
-@font-face {font-family:'Plus Jakarta Sans';font-style:normal;font-weight:400;font-display:swap;src:url('/app/static/fonts/PlusJakartaSans-400.woff2') format('woff2');}
-@font-face {font-family:'Plus Jakarta Sans';font-style:normal;font-weight:500;font-display:swap;src:url('/app/static/fonts/PlusJakartaSans-500.woff2') format('woff2');}
-@font-face {font-family:'Plus Jakarta Sans';font-style:normal;font-weight:600;font-display:swap;src:url('/app/static/fonts/PlusJakartaSans-600.woff2') format('woff2');}
-@font-face {font-family:'Plus Jakarta Sans';font-style:normal;font-weight:700;font-display:swap;src:url('/app/static/fonts/PlusJakartaSans-700.woff2') format('woff2');}
-@font-face {font-family:'Plus Jakarta Sans';font-style:normal;font-weight:800;font-display:swap;src:url('/app/static/fonts/PlusJakartaSans-800.woff2') format('woff2');}
+   Served by Streamlit from static/ (enableStaticServing in .streamlit/config.toml), so it works offline.
+   The path is relative (app/static/..., no leading /): Streamlit Cloud runs the app under an extra
+   path, and a relative path finds the font both there and on your PC. */
+@font-face {font-family:'Plus Jakarta Sans';font-style:normal;font-weight:400;font-display:swap;src:url('app/static/fonts/PlusJakartaSans-400.woff2') format('woff2');}
+@font-face {font-family:'Plus Jakarta Sans';font-style:normal;font-weight:500;font-display:swap;src:url('app/static/fonts/PlusJakartaSans-500.woff2') format('woff2');}
+@font-face {font-family:'Plus Jakarta Sans';font-style:normal;font-weight:600;font-display:swap;src:url('app/static/fonts/PlusJakartaSans-600.woff2') format('woff2');}
+@font-face {font-family:'Plus Jakarta Sans';font-style:normal;font-weight:700;font-display:swap;src:url('app/static/fonts/PlusJakartaSans-700.woff2') format('woff2');}
+@font-face {font-family:'Plus Jakarta Sans';font-style:normal;font-weight:800;font-display:swap;src:url('app/static/fonts/PlusJakartaSans-800.woff2') format('woff2');}
 
 /* ---------- Public pages (Home, Sign In, Traffic Dashboard): no sidebar, header or toolbar ----------
    setup_public_page() in utils/ui.py adds the .ct-public-page marker; admin pages don't have it. */
