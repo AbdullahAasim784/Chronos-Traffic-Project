@@ -16,7 +16,7 @@ from utils.admin_ui import (
 )
 from utils.anomaly_store import set_status, todays_alerts
 from utils.config import BLUE, GOLD, INTERVALS_PER_DAY, RED
-from utils.db import DB_ERRORS, read_sql
+from utils.api_client import API_ERRORS, fetch_df
 from utils.formatting import clock, fmt, level
 from utils.forecast_ui import build_intervals, interval_panel, map_note, map_view, picker_row, week_outlook
 from utils.ui import (
@@ -44,11 +44,8 @@ kpi_area = st.container()   # KPI cards are drawn here once the forecast time is
 # Forecasts for the selected direction
 # =================================================================
 try:
-    forecast = read_sql(
-        "SELECT datetime AS ts, predicted_count AS vehicles, congestion FROM forecasts "
-        "WHERE direction_id = ? ORDER BY datetime", (direction_id,),
-    )
-except DB_ERRORS as exc:
+    forecast = fetch_df("/admin/forecasts", direction_id=direction_id)
+except API_ERRORS as exc:
     st.error(f"Forecast query unavailable: {exc}")
     footer_and_stop()
 
@@ -95,17 +92,8 @@ else:
 # 3. Top 3 busiest roads in the dataset. Average per 15 min, so roads whose
 #    forecasts cover different dates are still compared fairly.
 try:
-    leaders = read_sql(
-        """SELECT l.location_name, AVG(f.predicted_count) AS avg_count
-           FROM forecasts f
-           JOIN location_directions ld ON f.direction_id = ld.direction_id
-           JOIN locations l ON ld.location_id = l.location_id
-           WHERE l.dataset_id = ?
-           GROUP BY l.location_id, l.location_name
-           ORDER BY avg_count DESC LIMIT 3""",
-        (dataset_id,),
-    )
-except DB_ERRORS:
+    leaders = fetch_df("/admin/busiest-roads", dataset_id=dataset_id, limit=3)
+except API_ERRORS:
     leaders = pd.DataFrame(columns=["location_name", "avg_count"])
 
 # 4. Congestion outlook: share of the next 24 h at each level.
@@ -166,7 +154,11 @@ week_outlook(forecast_by_dt, reference)
 def anomaly_alerts():
     """Today's alerts. A fragment that refreshes every 30 s, so new detections appear
     without reloading the page, and Resolve / Dismiss only redraw this panel."""
-    alerts = todays_alerts()
+    try:
+        alerts = todays_alerts()
+    except API_ERRORS as exc:
+        st.warning(f"Anomaly alerts unavailable: {exc}")
+        return
     active = 0 if alerts is None else int((alerts["status"] == "active").sum())
     # Heading turns red while there are active alerts, green when all clear.
     st.markdown(

@@ -34,7 +34,6 @@
 .ct-panel-count {font-size:clamp(3.2rem,5vw,4.2rem);font-weight:800;color:#f5bd57;line-height:1.1;letter-spacing:-.05em;}
 .ct-panel-unit {font-size:.85rem;color:#b9c7d8;}
 .ct-panel-status {display:flex;gap:9px;flex-wrap:wrap;font-size:.9rem;font-weight:750;margin-top:5px;}
-.ct-panel-main-time {font-size:.82rem;color:#aebdd1;font-weight:500;}
 .ct-panel-status .low {color:#75e3b1;}
 .ct-panel-status .medium {color:#f2ca76;}
 .ct-panel-status .high {color:#ff9ca6;}

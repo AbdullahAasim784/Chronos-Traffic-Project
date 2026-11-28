@@ -1,6 +1,5 @@
 """Road Anomaly Detection (admin): pick a camera image or video and classify it with the CNN."""
 import base64
-import sqlite3
 import tempfile
 from html import escape
 from pathlib import Path
@@ -14,9 +13,10 @@ from utils.anomaly_model import (
     CLASS_NAMES_PATH, CONFIDENCE_THRESHOLD, IMAGE_TYPES, MODEL_METRICS, MODEL_PATH, SAMPLE_FPS,
     SUSTAINED_SHARE, VIDEO_TYPES, analyse_video, camera_info, media_kind, predict_image, style,
 )
-from utils.anomaly_store import alerts_on_day, camera_list, resolve_user_id, save_detection
-from utils.config import CAMERA_DIR, CHART_TEXT, GOLD, ROOT, SURFACE, now_karachi
-from utils.ui import divider, footer
+from utils.anomaly_store import alerts_on_day, camera_list, save_detection
+from utils.api_client import API_ERRORS
+from utils.config import CAMERA_DIR, CHART_TEXT, GOLD, HOSTED, ROOT, SURFACE, now_karachi
+from utils.ui import divider, footer, selectbox
 
 # Admin page: same setup, login check and sidebar as the other admin pages.
 PAGE_TITLE = "Road Anomaly Detection"
@@ -29,7 +29,7 @@ if st.session_state.get("ct_previous_page") != PAGE_TITLE:
 
 def pick_file():
     """Native Windows file dialog that opens straight in the Camera folder.
-    Works when Streamlit runs on this PC (your demo). Raises if there is no desktop."""
+    Only used when Streamlit runs on your own PC; online (HOSTED) the page shows an upload box."""
     import tkinter as tk
     from tkinter import filedialog
 
@@ -83,6 +83,18 @@ def image_tag(path):
     return f'<img class="ct-preview-img" src="data:image/{mime};base64,{data}" alt="Selected frame">'
 
 
+def save_upload(uploaded, cam_id, cameras):
+    """Save an uploaded file inside a 'cameraNNN_Name' temp folder, so camera_info() reads the
+    camera from the path exactly like a file chosen from the Camera folder (alerts get logged)."""
+    folder = Path(tempfile.gettempdir()) / "chronos_uploads"
+    if cam_id is not None:
+        folder = folder / f"camera{cam_id:03d}_{cameras[cam_id].replace(' ', '_')}"
+    folder.mkdir(parents=True, exist_ok=True)
+    path = folder / Path(uploaded.name).name
+    path.write_bytes(uploaded.getvalue())
+    return str(path)
+
+
 def camera_text(cam_id, cam_name):
     return f"CAM {cam_id:03d} · {cam_name}" if cam_id is not None else "Uploaded file"
 
@@ -106,22 +118,29 @@ with st.container(key="anomaly_workspace"):
     preview_col, controls_col = st.columns([7, 3], gap="large", vertical_alignment="top")
 
     with controls_col, st.container(key="anomaly_controls"):
-        st.button(
-            "📂  Choose Image / Video", key="anomaly_choose", use_container_width=True,
-            on_click=choose_file, help="Opens the Camera folder",
-        )
+        # On your PC: Choose button -> Windows file dialog in the Camera folder.
+        # Online (HOSTED), or if the dialog can't open: pick the camera, then upload the file.
+        if not HOSTED:
+            st.button(
+                "📂  Choose Image / Video", key="anomaly_choose", use_container_width=True,
+                on_click=choose_file, help="Opens the Camera folder",
+            )
 
-        # Fallback when no desktop dialog is available: a normal upload box.
-        if st.session_state.get("picker_unavailable"):
+        if HOSTED or st.session_state.get("picker_unavailable"):
+            cameras = camera_list()
+            cam_id = selectbox(
+                "Camera", list(cameras) or [None], key="anomaly_upload_cam",
+                format_func=lambda i: f"CAM {i:03d} · {cameras[i]}" if i is not None else "No cameras registered",
+            )
             uploaded = st.file_uploader(
                 "Upload a camera image or video", type=[t.strip(".") for t in IMAGE_TYPES + VIDEO_TYPES],
                 key=f"anomaly_upload_{st.session_state.get('anomaly_upload_n', 0)}",
             )
-            if uploaded is not None and st.session_state.get("anomaly_upload_name") != uploaded.name:
-                temp_path = Path(tempfile.gettempdir()) / f"chronos_{uploaded.name}"
-                temp_path.write_bytes(uploaded.getvalue())
-                st.session_state["anomaly_upload_name"] = uploaded.name
-                set_file(str(temp_path))
+            # Save again when a new file is uploaded or the camera changes.
+            upload_id = (uploaded.name, uploaded.size, cam_id) if uploaded is not None else None
+            if upload_id and st.session_state.get("anomaly_upload_name") != upload_id:
+                st.session_state["anomaly_upload_name"] = upload_id
+                set_file(save_upload(uploaded, cam_id, cameras))
 
         file_path = st.session_state.get("anomaly_file")
         if file_path and not Path(file_path).is_file():   # moved or deleted since it was chosen
@@ -145,7 +164,7 @@ with st.container(key="anomaly_workspace"):
             st.markdown(
                 '<div class="ct-src-card ct-src-empty">'
                 '<div class="ct-src-place">No file selected</div>'
-                '<div class="ct-src-note">Choose a frame or clip from one of the camera folders.</div>'
+                f'<div class="ct-src-note">{"Pick the camera, then upload a frame or clip." if HOSTED else "Choose a frame or clip from one of the camera folders."}</div>'
                 "</div>",
                 unsafe_allow_html=True,
             )
@@ -182,13 +201,11 @@ with st.container(key="anomaly_workspace"):
                     cam_id, cam_name = camera_info(file_path)
                     result.update(file=Path(file_path).name, camera=camera_text(cam_id, cam_name),
                                   time=now_karachi().strftime("%d %b · %I:%M %p"))
-                    # Store accident / flooded / uncertain results in anomaly_logs (Karachi time).
+                    # Send accident / flooded / uncertain results to the API, which stores them
+                    # in anomaly_logs (Karachi time, signed-in admin).
                     try:
-                        result["log"] = save_detection(
-                            cam_id, result["label"], result["confidence"],
-                            resolve_user_id(st.session_state.get("user")),
-                        )
-                    except sqlite3.Error as exc:
+                        result["log"] = save_detection(cam_id, result["label"], result["confidence"])
+                    except API_ERRORS as exc:
                         result["log"] = ("error", str(exc))
                     st.session_state["anomaly_result"] = result
 
@@ -197,14 +214,17 @@ with st.container(key="anomaly_workspace"):
             if file_path:
                 st.button("✕", key="anomaly_clear", help="Remove this file", on_click=clear_file)
             if not file_path:
-                folder_note = ("Opens the <strong>Camera</strong> folder with all four road cameras."
-                               if CAMERA_DIR.is_dir() else
-                               "Create a <strong>Camera</strong> folder in the project with the four camera folders.")
+                if HOSTED:
+                    folder_note = "Pick the camera it came from, then upload an image or video on the right."
+                elif CAMERA_DIR.is_dir():
+                    folder_note = "Opens the <strong>Camera</strong> folder with all four road cameras."
+                else:
+                    folder_note = "Create a <strong>Camera</strong> folder in the project with the four camera folders."
                 st.markdown(
                     '<div class="ct-preview-empty">'
                     '<div class="ct-preview-icon">📷</div>'
                     '<div class="ct-preview-title">No image or video selected</div>'
-                    f'<div class="ct-preview-text">Click <strong>Choose Image / Video</strong>. {folder_note}</div>'
+                    f'<div class="ct-preview-text">{"" if HOSTED else "Click <strong>Choose Image / Video</strong>. "}{folder_note}</div>'
                     "</div>",
                     unsafe_allow_html=True,
                 )
@@ -362,14 +382,18 @@ def anomaly_history():
         with date_col:
             day = st.date_input("Date", value=today, max_value=today, format="DD/MM/YYYY", key="hist_day")
         with cam_col:
-            cam = st.selectbox("Camera", [None, *cameras], key="hist_cam",
+            cam = selectbox("Camera", [None, *cameras], key="hist_cam",
                                format_func=lambda i: "All cameras" if i is None else cameras[i])
         with status_col:
             status = st.segmented_control("Status", ["All", *STATUS_OPTIONS], default="All", key="res_hist_status")
 
-        rows = alerts_on_day(day, cam)
+        try:
+            rows = alerts_on_day(day, cam)
+        except API_ERRORS as exc:
+            st.warning(f"Anomaly history unavailable: {exc}")
+            return
         if rows is None:
-            st.info("Anomaly logging isn't set up yet. Run backend/update_anomaly_status.py once.")
+            st.info("Anomaly logging isn't set up yet. Run python -m backend.database, then python -m backend.setup_cameras once.")
             return
 
         counts = rows["status"].value_counts()

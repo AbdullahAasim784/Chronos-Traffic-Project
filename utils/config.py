@@ -1,16 +1,17 @@
-"""Project-wide settings: paths, backend URL, time zone and theme colours.
+"""Frontend settings: paths, backend URL, time zone and theme colours.
 
 Every page and helper imports from here, so a path, colour or constant
 is defined once for the whole app.
 """
+import os
 from datetime import datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
-from backend import database
+# The frontend never imports from backend/ and never opens the database:
+# all data comes from the FastAPI backend at API_BASE_URL (see utils/api_client.py).
 
 # ---------- Paths ----------
-DB_PATH = database.DB_PATH      # backend/traffic.db, the one database file shared with FastAPI
 ROOT = Path(__file__).resolve().parent.parent
 STYLES_DIR = ROOT / "Assets" / "styles"
 ICONS_DIR = ROOT / "Assets" / "icons"
@@ -19,12 +20,26 @@ MODELS_DIR = ROOT / "Models"
 CAMERA_DIR = next((ROOT / n for n in ("Camera", "camera") if (ROOT / n).is_dir()), ROOT / "Camera")
 
 # ---------- Backend ----------
-API_BASE_URL = "http://127.0.0.1:8000"
-API_TIMEOUT = 15            # seconds
+def _setting(name, default):
+    """Environment variable first, then .streamlit/secrets.toml (Streamlit Cloud), then the default."""
+    if os.getenv(name):
+        return os.getenv(name)
+    try:
+        import streamlit as st
+        return st.secrets.get(name, default)
+    except Exception:   # no secrets file on this PC
+        return default
+
+
+# On your PC: FastAPI running locally. Online: set API_BASE_URL to the backend's address.
+API_BASE_URL = str(_setting("API_BASE_URL", "http://127.0.0.1:8000")).rstrip("/")
+API_TIMEOUT = 30            # seconds (a sleeping free-tier backend can take a while to wake up)
+# Running online (backend not on this PC): the anomaly page shows an upload box,
+# because the Windows file dialog only works on your own PC.
+HOSTED = not API_BASE_URL.startswith(("http://127.0.0.1", "http://localhost"))
 
 # ---------- Time ----------
 KARACHI = ZoneInfo("Asia/Karachi")
-TIME_FMT = "%Y-%m-%d %H:%M:%S"      # how datetimes are stored in SQLite
 INTERVALS_PER_DAY = 96              # 24 h of 15-minute records
 
 

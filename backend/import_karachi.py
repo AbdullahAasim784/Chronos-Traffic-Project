@@ -1,10 +1,11 @@
-from pathlib import Path
+"""Imports the Karachi dataset (CSV files in Data/) into the database.
+
+Run from the project folder:   python -m backend.import_karachi
+"""
 import pandas as pd
 
-from backend.database import get_connection, create_database
-
-ROOT = Path(__file__).resolve().parent.parent
-DATA = ROOT / "Data"
+from backend.database import create_database, get_connection
+from backend.import_common import DATA, clean, timestamp
 
 # ==========================================================
 # Karachi files (inside the Data folder)
@@ -23,22 +24,6 @@ DESCRIPTION = "YOLO-World video counts (Karsaz) and Prophet traffic forecasts"
 EVALUATION_TYPE = "leave_one_day_out"
 EVALUATION_START = "2026-09-15 08:00:00"
 EVALUATION_END = "2026-09-18 15:00:00"
-
-
-def clean(value):
-    """Convert Pandas missing values to SQLite NULL."""
-    if value is None or pd.isna(value):
-        return None
-    if hasattr(value, "item"):
-        return value.item()
-    return value
-
-
-def timestamp(value):
-    """Normalize timestamps to YYYY-MM-DD HH:MM:SS."""
-    if pd.isna(value):
-        return None
-    return pd.Timestamp(value).strftime("%Y-%m-%d %H:%M:%S")
 
 
 def load(name):

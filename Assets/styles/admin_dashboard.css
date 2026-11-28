@@ -5,8 +5,6 @@
    ================================================================ */
 
 /* ---------- Forecast reference row (above the KPI cards) ---------- */
-.ct-admin-caption {color:#8ea3bf;font-size:.86rem;line-height:1.5;padding-bottom:.35rem;}
-.ct-admin-caption strong {color:#eef4ff;font-weight:750;}
 .ct-snap-note {margin-top:.3rem;font-size:.8rem;color:#f2ca76;line-height:1.45;}
 
 /* ---------- Top 3 list (gold shades, like the overview dots) ---------- */
@@ -88,12 +86,12 @@
 .ct-alerts-empty-text {font-size:.76rem;color:#93a8c3;line-height:1.55;max-width:250px;}
 
 /* ---------- Entrance animations (others come from admin.css) ---------- */
-.ct-admin-caption,.ct-snap-note {animation:ct-up .6s cubic-bezier(.22,.61,.36,1) .3s backwards;}
+.ct-snap-note {animation:ct-up .6s cubic-bezier(.22,.61,.36,1) .3s backwards;}
 
 /* ---------- Responsive ---------- */
 @media (max-width:640px) {
   .st-key-alerts_panel {min-height:0;border-left:0;border-top:1px solid #42516a;padding:16px 2px 4px;}
 }
 @media (prefers-reduced-motion:reduce) {
-  .ct-admin-caption,.ct-snap-note,[class*="st-key-alert_"],.ct-live-dot {animation:none !important;}
+  .ct-snap-note,[class*="st-key-alert_"],.ct-live-dot {animation:none !important;}
 }

@@ -13,7 +13,8 @@ ADMIN_PAGES = [
 def require_admin():
     """Block the page unless an admin is logged in."""
     user = st.session_state.get("user") or {}
-    if not st.session_state.get("authenticated") or user.get("role") != "admin":
+    signed_in = st.session_state.get("authenticated") and st.session_state.get("token")
+    if not signed_in or user.get("role") != "admin":
         st.error("Administrator sign-in required.")
         if st.button("Go to Sign In"):
             st.switch_page("pages/6_Sign_In.py")

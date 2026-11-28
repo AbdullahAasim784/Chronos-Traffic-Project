@@ -10,3 +10,7 @@ _to_delete/
 # Python cache files
 __pycache__/
 *.pyc
+
+# Server passwords / keys (never upload)
+.streamlit/secrets.toml
+.env
