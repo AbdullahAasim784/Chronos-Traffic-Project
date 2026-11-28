@@ -1,7 +1,7 @@
 """Chronos-Traffic administrator sign-in page."""
 import streamlit as st
 
-from backend.auth import verify_login
+from utils.api_client import API_ERRORS, login
 from utils.ui import setup_public_page
 
 setup_public_page("Sign In", "🔐", "signin.css")
@@ -47,13 +47,20 @@ with st.container(key="signin_wrap"):
         if not username.strip() or not password:
             st.warning("Please enter both username and password.")
         else:
-            with st.spinner("Signing in…"):
-                user = verify_login(username.strip(), password)
-            if user:
-                st.session_state["authenticated"] = True
-                st.session_state["user"] = user
-                st.switch_page("pages/7_Admin_Dashboard.py")
+            # The backend checks the password and returns a login token (POST /login).
+            try:
+                with st.spinner("Signing in…"):
+                    result = login(username.strip(), password)
+            except API_ERRORS as exc:
+                st.error(f"Can't reach the server to sign in. Is the backend running? ({exc})")
             else:
-                st.error("Invalid username or password.")
+                if result:
+                    user, token = result
+                    st.session_state["authenticated"] = True
+                    st.session_state["user"] = user
+                    st.session_state["token"] = token   # sent with every admin request
+                    st.switch_page("pages/7_Admin_Dashboard.py")
+                else:
+                    st.error("Invalid username or password.")
 
     st.markdown('<div class="signin-footer">🔒 Authorized personnel only</div>', unsafe_allow_html=True)

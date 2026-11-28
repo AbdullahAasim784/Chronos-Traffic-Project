@@ -19,6 +19,34 @@ FOOTER = (
 
 
 # =================================================================
+# Selectbox whose open list matches its box
+# =================================================================
+CHAR_PX = 7.3          # average width of one character in the option list (Plus Jakarta Sans, 14px)
+LIST_PADDING_PX = 48   # left/right padding of an option row + scrollbar
+MAX_LIST_PX = 560      # never wider than this
+
+
+def selectbox(label, options, key, format_func=str, **kwargs):
+    """st.selectbox, but the open list is exactly as wide as the box, and only wider when the
+    longest option's text doesn't fit (e.g. long road names in a small box).
+
+    Long lists only draw the rows you can see, so the browser can't measure the longest name
+    itself. Instead the width is worked out here from the option texts and applied with a small
+    CSS rule that only targets THIS box's list while it is open."""
+    value = st.selectbox(label, options, key=key, format_func=format_func, **kwargs)
+    longest = max((len(str(format_func(o))) for o in options), default=0)
+    width = min(MAX_LIST_PX, round(longest * CHAR_PX + LIST_PADDING_PX))
+    # .ct-css-only hides the empty element that holds this style (see main.css), so it adds no gap.
+    st.markdown(
+        f'<span class="ct-css-only"></span><style>'
+        f'body:has(.st-key-{key} [aria-expanded="true"]) [data-testid="stSelectboxVirtualDropdown"]'
+        f'{{min-width:min(max(var(--trigger-width), {width}px), 92vw) !important;}}</style>',
+        unsafe_allow_html=True,
+    )
+    return value
+
+
+# =================================================================
 # Page layout pieces
 # =================================================================
 def setup_public_page(title, icon, *page_css):
@@ -59,8 +87,8 @@ def page_header(title_html, button_label, button_key, target_page, sign_out=Fals
     with right:
         if st.button(button_label, key=button_key):
             if sign_out:
-                st.session_state.pop("authenticated", None)
-                st.session_state.pop("user", None)
+                for key in ("authenticated", "user", "token"):   # forget the login token too
+                    st.session_state.pop(key, None)
             st.switch_page(target_page)
         st.markdown(clock_pill(), unsafe_allow_html=True)
     divider()

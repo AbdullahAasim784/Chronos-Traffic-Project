@@ -3,14 +3,10 @@ import html
 
 import streamlit as st
 
-from utils.db import DB_ERRORS, read_sql
-from utils.ui import divider, footer, setup_public_page
+from utils.api_client import API_ERRORS, fetch
+from utils.ui import divider, footer, selectbox, setup_public_page
 
 setup_public_page("Home", "🚦", "home.css")
-
-# Available datasets for the picker (cached for 5 minutes by read_sql).
-DATASETS_SQL = "SELECT dataset_id, dataset_name, region FROM datasets WHERE is_available = 1 ORDER BY dataset_name"
-
 
 # Top bar: brand on the left, Sign In on the right
 brand_col, _, signin_col = st.columns([3, 5, 1.3], vertical_alignment="center")
@@ -38,11 +34,11 @@ st.markdown(
 )
 
 
-# Load datasets
+# Load datasets from the API (cached for 5 minutes)
 try:
-    datasets = read_sql(DATASETS_SQL).to_dict("records")
-except DB_ERRORS as exc:
-    st.error(f"Could not read the local SQLite database: {exc}")
+    datasets = fetch("/datasets")
+except API_ERRORS as exc:
+    st.error(f"Could not load datasets from the backend. Is FastAPI running? ({exc})")
     st.stop()
 
 if not datasets:
@@ -62,7 +58,7 @@ with st.container(key="dataset_picker"):
     pick_col, go_col = st.columns([3, 2], vertical_alignment="center", gap="small")
 
     with pick_col:
-        selected_name = st.selectbox(
+        selected_name = selectbox(
             "Available traffic datasets",
             options=list(by_name),
             key="selected_dataset_name",

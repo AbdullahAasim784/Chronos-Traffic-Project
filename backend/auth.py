@@ -1,3 +1,4 @@
+"""Password check for sign-in. Used by POST /login (backend/routes/auth.py)."""
 
 import sqlite3
 from pwdlib import PasswordHash

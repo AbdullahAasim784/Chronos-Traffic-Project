@@ -14,7 +14,7 @@ from utils.admin_ui import (
     admin_header, footer_and_stop, kpi_card, kpi_grid, meter, panel_heading, route_selectors, setup_admin_page,
 )
 from utils.config import BLUE, CHART_NOTE, GOLD, RED
-from utils.db import DB_ERRORS, read_sql
+from utils.api_client import API_ERRORS, fetch_df
 from utils.formatting import fmt, num
 from utils.ui import ICONS, PLOT_CONFIG, SPIKES, chart_layout, day_axis, divider, footer, highlight_marker
 
@@ -35,12 +35,8 @@ dataset_name, location_name, heading = dataset["dataset_name"], location["locati
 # Load metrics and validation rows for the selected direction
 # =================================================================
 try:
-    metrics = read_sql(
-        "SELECT evaluation_type, evaluation_start, evaluation_end, actual_records, matched_records, "
-        "mae, rmse, r2_score FROM model_metrics WHERE direction_id = ? ORDER BY evaluation_type",
-        (direction_id,),
-    )
-except DB_ERRORS as exc:
+    metrics = fetch_df("/admin/model-metrics", direction_id=direction_id)
+except API_ERRORS as exc:
     st.error(f"Model metrics unavailable: {exc}")
     footer_and_stop()
 
@@ -58,12 +54,8 @@ else:
 metric = metrics[metrics["evaluation_type"] == chosen].iloc[0]
 
 try:
-    validation = read_sql(
-        "SELECT datetime, actual, predicted, min_predicted, max_predicted, error, absolute_error, status "
-        "FROM forecast_validation WHERE direction_id = ? AND evaluation_type = ? ORDER BY datetime",
-        (direction_id, chosen),
-    ).copy()
-except DB_ERRORS as exc:
+    validation = fetch_df("/admin/validation", direction_id=direction_id, evaluation_type=chosen)
+except API_ERRORS as exc:
     st.error(f"Validation rows unavailable: {exc}")
     footer_and_stop()
 
@@ -296,17 +288,8 @@ validation_table(validation)
 # =================================================================
 divider()
 try:
-    summary = read_sql(
-        """SELECT ld.direction_id, l.location_name, ld.heading,
-                  m.mae, m.rmse, m.r2_score, m.matched_records
-           FROM model_metrics m
-           JOIN location_directions ld ON ld.direction_id = m.direction_id
-           JOIN locations l ON l.location_id = ld.location_id
-           WHERE l.dataset_id = ? AND m.evaluation_type = ?
-           ORDER BY m.mae""",
-        (dataset_id, chosen),
-    )
-except DB_ERRORS:
+    summary = fetch_df("/admin/model-comparison", dataset_id=dataset_id, evaluation_type=chosen)
+except API_ERRORS:
     summary = pd.DataFrame()
 
 with st.container(key="panel_mp_compare"):

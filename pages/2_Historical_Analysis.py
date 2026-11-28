@@ -13,7 +13,7 @@ from utils.admin_ui import (
     admin_header, footer_and_stop, kpi_card, kpi_grid, meter, panel_heading, route_selectors, setup_admin_page,
 )
 from utils.config import GOLD, INTERVALS_PER_DAY, RED
-from utils.db import DB_ERRORS, read_sql
+from utils.api_client import API_ERRORS, fetch_df
 from utils.formatting import clock, fmt, hour_label, num
 from utils.ui import (
     ICONS, PLOT_CONFIG, SPIKES, average_line, chart_layout, chart_stats, day_axis, divider, footer, gold_area,
@@ -38,11 +38,8 @@ location_name, heading = location["location_name"], direction["heading"]
 # Recorded counts for the selected direction
 # =================================================================
 try:
-    history = read_sql(
-        "SELECT datetime, vehicle_count FROM traffic_counts WHERE direction_id = ? ORDER BY datetime",
-        (direction_id,),
-    ).copy()
-except DB_ERRORS as exc:
+    history = fetch_df("/admin/traffic-history", direction_id=direction_id)
+except API_ERRORS as exc:
     st.error(f"Traffic records unavailable: {exc}")
     footer_and_stop()
 

@@ -12,7 +12,7 @@ from utils.formatting import clock, fmt, level
 from utils.forecast_ui import (
     build_intervals, interval_panel, map_note, map_view, picker_row, six_hour_trend, week_outlook,
 )
-from utils.ui import divider, footer, page_header, setup_public_page
+from utils.ui import divider, footer, page_header, selectbox, setup_public_page
 
 setup_public_page("Traffic Forecast", "🚦", "forecast_panels.css", "traffic_dashboard.css")
 
@@ -66,7 +66,7 @@ try:
         # Options are IDs, and each key includes its parent ID. Changing the location
         # therefore creates a fresh direction box instead of keeping a stale selection.
         with location_col:
-            location_id = st.selectbox(
+            location_id = selectbox(
                 "Select Location:", list(location_by_id),
                 format_func=lambda i: location_by_id[i]["location_name"],
                 key=f"forecast_location_{dataset_id}",
@@ -77,7 +77,7 @@ try:
             st.stop()
         direction_by_id = {d["direction_id"]: d for d in directions}
         with direction_col:
-            direction_id = st.selectbox(
+            direction_id = selectbox(
                 "Select Direction:", list(direction_by_id),
                 format_func=lambda i: direction_by_id[i]["heading"],
                 key=f"forecast_direction_{location_id}",

@@ -10,3 +10,4 @@ uvicorn
 tensorflow
 pillow
 pwdlib[argon2]
+pyjwt

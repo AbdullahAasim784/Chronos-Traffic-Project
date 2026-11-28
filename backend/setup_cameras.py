@@ -1,20 +1,19 @@
-"""One-time setup for the cameras table.
+"""Adds the four Karachi road cameras to the `cameras` table.
 
-1. Removes the latitude / longitude columns from `cameras` (keeps any existing rows).
-2. Adds the four Karachi road cameras, using the IDs from the Camera folder names,
-   so camera001_KarsazRd is camera_id 1, and so on. That way the Anomaly page and
-   the database always agree on which camera is which.
+The IDs come from the camera folder names, so camera001_Karsaz_Rd is camera_id 1, and so on.
+That way the Anomaly page and the database always agree on which camera is which.
 
-Run from the project folder:   python backend/setup_cameras.py
+Run from the project folder (after backend/database.py):   python -m backend.setup_cameras
 Safe to run more than once.
 """
 import re
-import sqlite3
-from pathlib import Path
 
-BACKEND_DIR = Path(__file__).resolve().parent
-DB_PATH = BACKEND_DIR / "traffic.db"
-CAMERA_DIR = BACKEND_DIR.parent / "Camera"
+from backend.database import DB_PATH, get_connection
+
+PROJECT_DIR = DB_PATH.parent.parent
+# Camera/camera001_Karsaz_Rd, ... (the folder may be named "Camera" or "camera")
+CAMERA_DIR = next((PROJECT_DIR / n for n in ("Camera", "camera") if (PROJECT_DIR / n).is_dir()),
+                  PROJECT_DIR / "Camera")
 
 # Display names. Keys are the camera numbers in the folder names (camera001_... -> 1).
 CAMERA_NAMES = {
@@ -26,7 +25,7 @@ CAMERA_NAMES = {
 
 
 def folder_cameras():
-    """Read camera numbers from the Camera folder: {1: 'camera001_KarsazRd', ...}."""
+    """Read camera numbers from the camera folder: {1: 'camera001_Karsaz_Rd', ...}."""
     found = {}
     if CAMERA_DIR.is_dir():
         for folder in CAMERA_DIR.iterdir():
@@ -34,32 +33,6 @@ def folder_cameras():
             if folder.is_dir() and match:
                 found[int(match.group(1))] = folder.name
     return found
-
-
-def drop_location_columns(conn):
-    """Rebuild `cameras` without latitude/longitude (the standard SQLite way; works on every version)."""
-    columns = [row[1] for row in conn.execute("PRAGMA table_info(cameras)")]
-    if not columns:
-        conn.execute("""
-            CREATE TABLE cameras (
-                camera_id INTEGER PRIMARY KEY AUTOINCREMENT,
-                camera_name TEXT NOT NULL UNIQUE
-            )""")
-        print("Created cameras table.")
-        return
-    if "latitude" not in columns and "longitude" not in columns:
-        print("cameras table already has no latitude/longitude.")
-        return
-
-    conn.execute("""
-        CREATE TABLE cameras_new (
-            camera_id INTEGER PRIMARY KEY AUTOINCREMENT,
-            camera_name TEXT NOT NULL UNIQUE
-        )""")
-    conn.execute("INSERT INTO cameras_new (camera_id, camera_name) SELECT camera_id, camera_name FROM cameras")
-    conn.execute("DROP TABLE cameras")
-    conn.execute("ALTER TABLE cameras_new RENAME TO cameras")
-    print("Removed latitude and longitude from cameras.")
 
 
 def add_cameras(conn):
@@ -82,23 +55,11 @@ def add_cameras(conn):
 
 def main():
     if not DB_PATH.exists():
-        raise SystemExit(f"Database not found: {DB_PATH}")
+        raise SystemExit(f"Database not found: {DB_PATH} (run python -m backend.database first)")
 
-    conn = sqlite3.connect(DB_PATH)
-    conn.execute("PRAGMA foreign_keys = OFF")   # needed while the table is rebuilt
-    try:
-        with conn:                                # one transaction: all or nothing
-            drop_location_columns(conn)
-            add_cameras(conn)
-        problems = conn.execute("PRAGMA foreign_key_check").fetchall()
-        if problems:
-            print("Warning: foreign key problems:", problems)
-    finally:
-        conn.execute("PRAGMA foreign_keys = ON")
-        conn.close()
-
-    print("\nCameras table now:")
-    with sqlite3.connect(DB_PATH) as conn:
+    with get_connection() as conn:   # one transaction: all or nothing
+        add_cameras(conn)
+        print("\nCameras table now:")
         for row in conn.execute("SELECT camera_id, camera_name FROM cameras ORDER BY camera_id"):
             print("  ", row)
 

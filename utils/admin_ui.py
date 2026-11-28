@@ -1,16 +1,16 @@
 """Building blocks shared by every admin page: page setup, header,
 Dataset -> Location -> Direction selectors, KPI cards, meters and panel headings.
 
-Admin pages read SQLite directly (utils/db.py), so they work even when FastAPI is down.
+All data comes from the FastAPI backend through utils/api_client.py.
 """
 import html
 
 import streamlit as st
 
 from utils.admin_nav import admin_sidebar, require_admin
-from utils.db import DB_ERRORS, read_sql
+from utils.api_client import API_ERRORS, fetch
 from utils.styles import load_css
-from utils.ui import divider, footer, page_header
+from utils.ui import divider, footer, page_header, selectbox
 
 
 # =================================================================
@@ -61,17 +61,15 @@ def route_selectors(prefix, eyebrow):
     `prefix` keeps each page's selections separate (e.g. "admin", "mp", "ha").
     """
     try:
-        datasets = read_sql(
-            "SELECT dataset_id, dataset_name, region FROM datasets WHERE is_available = 1 ORDER BY dataset_name"
-        )
-    except DB_ERRORS as exc:
-        st.error(f"Unable to read traffic database: {exc}")
+        datasets = fetch("/datasets")
+    except API_ERRORS as exc:
+        st.error(f"Unable to load datasets from the backend: {exc}")
         footer_and_stop()
-    if datasets.empty:
+    if not datasets:
         st.info("No available datasets found. Import a dataset first.")
         footer_and_stop()
 
-    dataset_by_id = {int(r["dataset_id"]): r for r in datasets.to_dict("records")}
+    dataset_by_id = {int(r["dataset_id"]): r for r in datasets}
     ids = list(dataset_by_id)
     default_idx = next((i for i, d in enumerate(ids) if "karachi" in str(dataset_by_id[d]["dataset_name"]).lower()), 0)
 
@@ -80,40 +78,34 @@ def route_selectors(prefix, eyebrow):
         sel_dataset, sel_location, sel_direction = st.columns(3)
 
     with sel_dataset:
-        dataset_id = st.selectbox(
+        dataset_id = selectbox(
             "Dataset", ids, index=default_idx,
             format_func=lambda i: dataset_by_id[i]["dataset_name"], key=f"{prefix}_dataset",
         )
 
     try:
-        locations = read_sql(
-            "SELECT location_id, location_name, latitude, longitude FROM locations "
-            "WHERE dataset_id = ? ORDER BY location_name", (dataset_id,),
-        )
-        if locations.empty:
+        locations = fetch("/locations", dataset_id=dataset_id)
+        if not locations:
             st.info("No locations in this dataset.")
             footer_and_stop()
-        location_by_id = {int(r["location_id"]): r for r in locations.to_dict("records")}
+        location_by_id = {int(r["location_id"]): r for r in locations}
         with sel_location:
-            location_id = st.selectbox(
+            location_id = selectbox(
                 "Location", list(location_by_id),
                 format_func=lambda i: location_by_id[i]["location_name"], key=f"{prefix}_location_{dataset_id}",
             )
 
-        directions = read_sql(
-            "SELECT direction_id, heading FROM location_directions WHERE location_id = ? ORDER BY heading",
-            (location_id,),
-        )
-        if directions.empty:
+        directions = fetch("/directions", location_id=location_id)
+        if not directions:
             st.info("No directions available for this location.")
             footer_and_stop()
-        direction_by_id = {int(r["direction_id"]): r for r in directions.to_dict("records")}
+        direction_by_id = {int(r["direction_id"]): r for r in directions}
         with sel_direction:
-            direction_id = st.selectbox(
+            direction_id = selectbox(
                 "Direction", list(direction_by_id),
                 format_func=lambda i: str(direction_by_id[i]["heading"]), key=f"{prefix}_direction_{location_id}",
             )
-    except DB_ERRORS as exc:
+    except API_ERRORS as exc:
         st.error(f"Could not load location/direction selectors: {exc}")
         footer_and_stop()
 

@@ -138,8 +138,12 @@ html {scroll-behavior:smooth;}
 /* ---------- Selectboxes ---------- */
 [data-testid="stSelectbox"] [data-baseweb="select"] > div {border-radius:12px;background:#132036;border-color:#263c58;transition:border-color .2s ease;}
 [data-testid="stSelectbox"] [data-baseweb="select"] > div:hover {border-color:#f5bd57;}
-/* Open list: a fixed 480px wide (wider than the box) so long road names show in full */
-[data-testid="stSelectboxVirtualDropdown"] {width:min(480px,92vw) !important;min-width:min(480px,92vw) !important;max-width:92vw !important;}
+/* Open list: same width as its box (Streamlit gives the box width as --trigger-width).
+   It only grows when an option's text is longer than the box (selectbox() in utils/ui.py). */
+[data-testid="stSelectboxVirtualDropdown"] {width:var(--trigger-width) !important;min-width:var(--trigger-width) !important;max-width:92vw !important;}
+/* Each selectbox() in utils/ui.py adds one rule that widens ITS list for long option names.
+   The element holding that rule is hidden here so it takes no space on the page. */
+[data-testid="stElementContainer"]:has(.ct-css-only),.element-container:has(.ct-css-only) {display:none !important;}
 [data-testid="stSelectboxVirtualDropdown"] [role="listbox"] {width:100% !important;background:#132036 !important;}
 [data-testid="stSelectboxVirtualDropdown"] [role="option"] {width:100% !important;}
 [data-testid="stSelectboxVirtualDropdown"] [role="option"] * {overflow:visible !important;text-overflow:clip !important;white-space:nowrap !important;}

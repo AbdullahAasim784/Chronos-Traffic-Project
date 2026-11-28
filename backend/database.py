@@ -1,5 +1,9 @@
-from pathlib import Path
+"""Database schema: creates every table and index (safe to run again, nothing is overwritten).
+
+Run from the project folder:   python -m backend.database
+"""
 import sqlite3
+from pathlib import Path
 
 # Database location
 DB_PATH = Path(__file__).resolve().parent / "traffic.db"
@@ -12,19 +16,10 @@ def get_connection():
     return conn
 
 
-def drop_old_anomaly_table(conn):
-    """Drop the OLD anomaly_logs table (without camera_id) if it still exists."""
-    columns = [row[1] for row in conn.execute("PRAGMA table_info(anomaly_logs)")]
-    if columns and "camera_id" not in columns:
-        conn.execute("DROP TABLE anomaly_logs")
-        print("Old anomaly_logs table removed.")
-
-
 def create_database():
     """Create the Chronos-Traffic database and its tables."""
 
     with get_connection() as conn:
-        drop_old_anomaly_table(conn)
 
         conn.executescript("""
 

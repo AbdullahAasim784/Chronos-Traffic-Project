@@ -1,3 +1,7 @@
+"""Creates the first administrator account (password stored as a hash, never as plain text).
+
+Run from the project folder:   python -m backend.create_admin
+"""
 
 from pwdlib import PasswordHash
 

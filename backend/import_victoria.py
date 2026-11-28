@@ -1,10 +1,11 @@
-from pathlib import Path
+"""Imports the Victoria dataset (CSV files in Data/) into the database.
+
+Run from the project folder:   python -m backend.import_victoria
+"""
 import pandas as pd
 
-from backend.database import get_connection, create_database
-
-ROOT = Path(__file__).resolve().parent.parent
-DATA = ROOT / "Data"
+from backend.database import create_database, get_connection
+from backend.import_common import DATA, clean, timestamp
 CHUNK_SIZE = 10_000
 EVALUATION_TYPE = "future_holdout"
 
@@ -15,22 +16,6 @@ FILES = {
     "metrics": "Victoria_Model_Performance.csv",
     "validation": "Victoria_Model_Validation.csv",
 }
-
-
-def clean(value):
-    """Convert Pandas missing values to SQLite NULL."""
-    if pd.isna(value):
-        return None
-    if hasattr(value, "item"):
-        return value.item()
-    return value
-
-
-def timestamp(value):
-    """Normalize timestamps to YYYY-MM-DD HH:MM:SS."""
-    if pd.isna(value):
-        return None
-    return pd.Timestamp(value).strftime("%Y-%m-%d %H:%M:%S")
 
 
 def read_chunks(filename):
