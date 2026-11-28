@@ -1,0 +1,6 @@
+# Packages the FastAPI backend needs on a server (the Dockerfile installs these).
+# Your PC uses the main requirements.txt, which includes these too.
+fastapi
+uvicorn
+pyjwt
+pwdlib[argon2]

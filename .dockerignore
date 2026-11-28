@@ -1,0 +1,6 @@
+# Only backend/ is copied into the server image; skip everything else when building.
+*
+!backend/
+backend/traffic.db
+backend/__pycache__/
+backend/routes/__pycache__/

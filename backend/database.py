@@ -2,11 +2,13 @@
 
 Run from the project folder:   python -m backend.database
 """
+import os
 import sqlite3
 from pathlib import Path
 
-# Database location
-DB_PATH = Path(__file__).resolve().parent / "traffic.db"
+# Database location: backend/traffic.db on your PC. On a server, the DB_PATH environment
+# variable can point at a persistent disk instead (e.g. /data/traffic.db), so alerts survive redeploys.
+DB_PATH = Path(os.getenv("DB_PATH") or Path(__file__).resolve().parent / "traffic.db")
 
 
 def get_connection():

@@ -89,6 +89,24 @@ python -m backend.create_admin      # first admin account
 python -m backend.setup_cameras     # the four Karachi road cameras
 ```
 
+## Hosting online
+
+The two parts are hosted separately and talk over HTTPS:
+
+| Part | Host | How |
+|---|---|---|
+| Backend (FastAPI + database) | Railway | Built from `Dockerfile` (only `backend/` and `backend/requirements.txt`) |
+| Frontend (Streamlit + CNN) | Streamlit Community Cloud | Runs `Home.py` with `requirements.txt` |
+
+- **Database on the server:** `traffic.db` is too large for GitHub, so a compressed copy,
+  `backend/traffic.db.gz` (made smaller by leaving out three unused indexes), is in the repository.
+  The first time the API starts it unpacks it to `DB_PATH`. With a Railway volume mounted at `/data`
+  and `DB_PATH=/data/traffic.db`, new anomaly alerts are kept across redeploys.
+- **Backend settings (Railway variables):** `SECRET_KEY` (any long random text), `DB_PATH`.
+- **Frontend setting (Streamlit secrets):** `API_BASE_URL = "https://<your-api>.up.railway.app"`.
+  When it isn't localhost, the anomaly page lists the camera folders in dropdowns instead of opening a
+  Windows file window.
+
 ## Project structure
 
 ```
@@ -104,6 +122,7 @@ Chronos-Traffic-Project/
 ├── Assets/icons/            images
 ├── static/fonts/            Plus Jakarta Sans (served locally, works offline)
 ├── .streamlit/config.toml   theme, hidden default navigation, static file serving
+├── Dockerfile               backend server image (Railway)
 └── requirements.txt
 ```
 
@@ -152,6 +171,8 @@ Chronos-Traffic-Project/
 | `import_common.py` | Helpers shared by the two import scripts |
 | `create_admin.py` | Creates the first administrator account |
 | `setup_cameras.py` | Registers the four Karachi road cameras |
+| `requirements.txt` | The few packages the backend needs on a server |
+| `traffic.db.gz` | Compressed database, unpacked on the server's first start |
 
 ### Anomaly detection model (`Models/`)
 

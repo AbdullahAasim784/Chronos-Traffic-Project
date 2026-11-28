@@ -15,7 +15,10 @@ Run:  uvicorn backend.main:app --reload      ->  interactive docs at http://127.
 from fastapi import FastAPI
 from fastapi.middleware.gzip import GZipMiddleware
 
+from backend.db import unpack_database
 from backend.routes import admin, anomalies, auth, public
+
+unpack_database()   # server only: creates traffic.db from traffic.db.gz on first start
 
 app = FastAPI(title="Chronos-Traffic API", version="2.0")
 

@@ -11,3 +11,4 @@ tensorflow
 pillow
 pwdlib[argon2]
 pyjwt
+opencv-python-headless
