@@ -1,8 +1,6 @@
 # Large local data: keep out of GitHub (share separately)
 Data/
 *.db
-camera/
-Camera/
 
 # Leftovers
 _to_delete/

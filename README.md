@@ -99,6 +99,7 @@ Chronos-Traffic-Project/
 ├── backend/                 FastAPI app, database schema and data scripts
 │   └── routes/              API endpoints, one file per area
 ├── Models/                  anomaly CNN
+├── camera/                  the 4 road cameras: camera001_Karsaz_Rd/, ... (demo images and videos)
 ├── Assets/styles/           CSS (one file per page + shared files)
 ├── Assets/icons/            images
 ├── static/fonts/            Plus Jakarta Sans (served locally, works offline)
@@ -159,6 +160,10 @@ Chronos-Traffic-Project/
 - `class_names.json`: the class order the model was trained with.
 
 The model runs in the frontend (`utils/anomaly_model.py`), loaded once and kept in memory.
+Each folder in `camera/` stands for one road camera (`camera001_Karsaz_Rd` = camera 1, Karsaz Rd).
+On your PC, **Choose Image / Video** opens that folder in a Windows file window. On the hosted app
+(no screen on the server) the page lists the same folders itself: pick a **Camera**, then one of
+its **Footage** files; an examiner can also upload their own image, logged under the chosen camera.
 Videos are sampled at 4 frames per second. Only the result (camera, class, confidence) is sent to
 the backend to be stored as an alert. Normal traffic is not logged, and the same camera and class
 within 10 minutes is not saved twice.
