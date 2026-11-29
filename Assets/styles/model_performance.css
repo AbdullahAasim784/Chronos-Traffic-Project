@@ -1,7 +1,5 @@
-/* ================================================================
-   Chronos-Traffic | Model Performance (page-specific parts only).
-   Summary card, meters, legend, panels and tables are shared in admin.css.
-   ================================================================ */
+/* Chronos-Traffic | Model Performance (page-specific parts only).
+   Summary card, meters, legend, panels and tables are shared in admin.css. */
 
 /* Eval-type switch (only shown when a direction has more than one evaluation) */
 .st-key-mp_eval_type {margin-bottom:.6rem;}

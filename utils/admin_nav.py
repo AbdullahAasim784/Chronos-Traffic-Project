@@ -1,4 +1,4 @@
-"""Admin-only access check and sidebar navigation. Call both at the top of every admin page."""
+# Admin-only access check and sidebar navigation. Call both at the top of every admin page.
 import streamlit as st
 
 # Only these pages appear in the admin sidebar.
@@ -11,7 +11,6 @@ ADMIN_PAGES = [
 
 
 def require_admin():
-    """Block the page unless an admin is logged in."""
     user = st.session_state.get("user") or {}
     signed_in = st.session_state.get("authenticated") and st.session_state.get("token")
     if not signed_in or user.get("role") != "admin":
@@ -22,9 +21,8 @@ def require_admin():
 
 
 def admin_sidebar():
-    """Draw the admin navigation in the sidebar (styles: the sidebar section of admin.css)."""
+    # Draw the admin navigation in the sidebar (styles: the sidebar section of admin.css).
     with st.sidebar:
-        # To add your logo later, put <img class="ct-side-logo" src="..."> before the name block.
         st.markdown(
             '<div class="ct-side-brand">'
             '<div><div class="ct-side-name">Chronos-Traffic</div>'
@@ -36,7 +34,6 @@ def admin_sidebar():
         for path, label, icon in ADMIN_PAGES:
             st.page_link(path, label=label, icon=icon)
 
-        # App info, pinned to the bottom of the sidebar by admin.css.
         with st.container(key="ct_side_footer"):
             st.markdown(
                 '<div class="ct-side-footer">'

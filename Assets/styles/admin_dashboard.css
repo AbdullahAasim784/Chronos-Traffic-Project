@@ -1,8 +1,5 @@
-/* ================================================================
-   Chronos-Traffic | Admin Dashboard (page-specific parts only).
-   Background, header, Log Out, clock, overview rows, selectors and KPI cards
-   come from main.css + admin.css (classic gold on navy), same as the other pages.
-   ================================================================ */
+/* Admin Dashboard (page-specific parts only).
+Background, header, Log Out, clock, overview rows, selectors and KPI cards come from main.css + admin.css */
 
 /* ---------- Forecast reference row (above the KPI cards) ---------- */
 .ct-snap-note {margin-top:.3rem;font-size:.8rem;color:#f2ca76;line-height:1.45;}

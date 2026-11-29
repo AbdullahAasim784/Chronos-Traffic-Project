@@ -1,21 +1,5 @@
-/* ================================================================
-   Chronos-Traffic | shared styles, loaded FIRST on every page.
-   Theme: classic gold (#fde68a -> #f5bd57 -> #d97706) on deep navy (#0b1220).
-   Page files (home.css, traffic_dashboard.css, admin.css, ...) only add what is specific to them.
-
-   Which page loads what:
-     Home ................ main + home
-     Sign In ............. main + signin
-     Traffic Dashboard ... main + forecast_panels + traffic_dashboard
-     Admin pages ......... main + admin (incl. sidebar) + their own file:
-                           admin_dashboard (+ forecast_panels), historical_analysis,
-                           model_performance, anomaly
-
-   Colour meaning (same on every page):
-     gold  = brand, headings, selected items      blue = primary buttons, comparison lines
-     green = low / quiet / resolved / all clear   amber = medium
-     red   = high / peak / active alert           sky  = flooded road
-   ================================================================ */
+/* Shared styles, loaded FIRST on every page.
+   Theme: classic gold (#fde68a -> #f5bd57 -> #d97706) on deep navy (#0b1220). */
 
 
 /* ---------- Font: Plus Jakarta Sans, stored in the project (static/fonts/) ----------

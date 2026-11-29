@@ -1,14 +1,10 @@
-"""Chronos-Traffic | Historical Analysis (admin page).
-
-Recorded traffic counts for one road and direction from the traffic_counts table.
-Reads SQLite directly (same as the Admin Dashboard), so it works when FastAPI is down.
-"""
-from datetime import datetime
+# Historical Analysis (admin page).
 
 import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
 
+from datetime import datetime
 from utils.admin_ui import (
     admin_header, footer_and_stop, kpi_card, kpi_grid, meter, panel_heading, route_selectors, setup_admin_page,
 )
