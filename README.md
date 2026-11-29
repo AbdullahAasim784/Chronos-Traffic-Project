@@ -177,7 +177,7 @@ Chronos-Traffic-Project/
 ### Anomaly detection model (`Models/`)
 
 - `traffic_anomaly_detection.keras`: MobileNetV2 fine-tuned to classify a road scene as
-  **accident**, **flooded road** or **normal traffic** (96.1% test accuracy, 96.3% macro F1).
+  **accident**, **flooded road** or **normal traffic** (89.6% test accuracy, 89.1% macro F1, on 2,139 test images).
 - `class_names.json`: the class order the model was trained with.
 
 The model runs in the frontend (`utils/anomaly_model.py`), loaded once and kept in memory.

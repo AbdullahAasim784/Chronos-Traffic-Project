@@ -1,10 +1,5 @@
-/* ================================================================
-   Road Anomaly Detection (admin page)
-   Header, Log Out, clock pill, tables and meters come from admin.css
-   (same classic gold theme as the other admin pages).
-   ================================================================ */
-
-/* Keyframes (ct-up, ct-fade, ct-grow) and the blue Analyze button style live in main.css. */
+/* Road Anomaly Detection (admin page)
+   Header, Log Out, clock pill, tables and meters come from admin.css */
 
 .ct-section {font-size:1.3rem;font-weight:750;margin:0 0 .9rem;color:#F9FAFB;}
 
@@ -29,10 +24,9 @@
   background:rgba(245,189,87,.03);
   padding:12px;
   overflow:hidden;
-  position:relative;   /* anchors the red X button */
+  position:relative;   
 }
 
-/* Red X: removes the selected file. Sits on the preview's top-right corner. */
 .st-key-anomaly_clear {position:absolute !important;top:22px;right:22px;z-index:5;width:auto !important;}
 .st-key-anomaly_clear button {
   width:36px;height:36px;min-height:36px;padding:0 !important;border-radius:50% !important;

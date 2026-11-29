@@ -1,8 +1,5 @@
-/* ================================================================
-   6-hour panel, 7-day outlook and map panel.
-   Used by Public Traffic Dashboard and the Admin Dashboard,
-   ================================================================ */
-/* Keyframes (ct-up, ct-pop, ct-fade), .ct-section and the .ct-head row live in main.css. */
+/* 6-hour panel, 7-day outlook and map panel.
+   Used by Public Traffic Dashboard and the Admin Dashboard */
 
 /* Row above the 6-hour panel: reference text left, date + time pickers right */
 .ct-ref-caption {color:#8ea3bf;font-size:.86rem;line-height:1.5;padding-bottom:.4rem;}
@@ -12,9 +9,7 @@
   border-radius:12px !important;background:#132036 !important;border-color:#263c58 !important;}
 .ct-ref-caption,.ct-snap-note,[data-testid="stDateInput"],[data-testid="stTimeInput"] {animation:ct-up .6s cubic-bezier(.22,.61,.36,1) .3s backwards;}
 
-/* ================================================================
-   6-hour outlook panel
-   ================================================================ */
+/* 6-hour outlook panel */ 
 /* Panels share the KPI-card surface: navy gradient, soft border */
 .st-key-forecast_interval_panel {background:linear-gradient(150deg,#14263f 0%,#111d31 100%);border:1px solid #263c58;box-shadow:0 8px 28px rgba(0,0,0,.18);border-radius:28px;padding:25px clamp(14px,2.5vw,32px) 24px;}
 .ct-panel-header {display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:15px;}

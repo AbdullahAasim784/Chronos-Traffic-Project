@@ -1,11 +1,6 @@
-"""Chronos-Traffic | Model Performance (admin page).
+# Model Performance (admin page).
 
-How well the stored Prophet forecasts matched the traffic that was actually recorded.
-Reads SQLite directly (same as the Admin Dashboard), so it works when FastAPI is down.
-Tables used: model_metrics (MAE / RMSE / R2) and forecast_validation (timestamp-level rows).
-"""
 import html
-
 import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
@@ -113,7 +108,6 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
-
 # =================================================================
 # Error-metric KPI cards (same component as the Admin Dashboard)
 # =================================================================
@@ -139,9 +133,9 @@ kpi_grid(
 divider()
 
 
-# =================================================================
-# Actual vs Predicted chart. A fragment: changing day or resolution reruns only the chart.
-# =================================================================
+# =============================
+# Actual vs Predicted chart
+# =============================
 def day_label(day):
     return f"{day:%a %d}"
 

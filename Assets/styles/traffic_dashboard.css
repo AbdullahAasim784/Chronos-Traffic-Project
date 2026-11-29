@@ -1,8 +1,6 @@
-/* ================================================================
-   Chronos-Traffic public forecast page (page-specific parts only).
+/*Chronos-Traffic public forecast page (page-specific parts only).
    Background, red pill button, date/time pill, overview dots and selectboxes
-   are in main.css; the 6-hour panel, week outlook and map in forecast_panels.css.
-   ================================================================ */
+   are in main.css; the 6-hour panel, week outlook and map in forecast_panels.css. */
 
 /* ---------- Page chrome (sidebar and toolbar are hidden by main.css on public pages) ---------- */
 .block-container {padding-top:4rem !important;}

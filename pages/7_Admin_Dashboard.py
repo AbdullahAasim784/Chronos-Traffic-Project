@@ -1,9 +1,5 @@
-"""Chronos-Traffic admin dashboard.
+# Chronos-Traffic admin dashboard.
 
-Reads SQLite directly, so admin pages work even when FastAPI is down.
-The 6-hour panel, week outlook and map come from utils/forecast_ui.py,
-so they match the public Traffic Dashboard exactly.
-"""
 import html
 from datetime import timedelta
 

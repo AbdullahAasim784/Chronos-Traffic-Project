@@ -1,4 +1,5 @@
-"""Chronos-Traffic administrator sign-in page."""
+# Chronos-Traffic administrator sign-in page.
+
 import streamlit as st
 
 from utils.api_client import API_ERRORS, login
@@ -11,18 +12,11 @@ if st.session_state.get("authenticated") and (st.session_state.get("user") or {}
     st.switch_page("pages/7_Admin_Dashboard.py")
 
 
-# ---------------------------------------------------------------
 # Back to Home
-# ---------------------------------------------------------------
 if st.button("← Back to Home", key="back_home"):
     st.switch_page("Home.py")
 
 
-# ---------------------------------------------------------------
-# Centered card: header, form, messages
-# A keyed container with a max width (in CSS) replaces the old 3-column layout,
-# so it stays centered and full-width on phones.
-# ---------------------------------------------------------------
 with st.container(key="signin_wrap"):
     st.markdown(
         '<div class="signin-header">'

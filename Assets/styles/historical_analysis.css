@@ -1,7 +1,5 @@
-/* ================================================================
-   Chronos-Traffic | Historical Analysis (page-specific parts only).
-   Summary card, meters, legend, panels, tables and empty state are shared in admin.css.
-   ================================================================ */
+/* Historical Analysis (page-specific parts only).
+   Summary card, meters, legend, panels, tables and empty state are shared in admin.css. */
 
 /* ---------- Mini weekday bars inside the "busiest day" card ---------- */
 .ct-ha-week {display:grid;grid-template-columns:repeat(7,1fr);gap:4px;align-items:end;height:38px;margin-top:.7rem;}

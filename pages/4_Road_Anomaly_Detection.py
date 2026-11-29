@@ -1,4 +1,5 @@
-"""Road Anomaly Detection (admin): pick a camera image or video and classify it with the CNN."""
+# Road Anomaly Detection (admin)
+
 import base64
 import tempfile
 from html import escape
@@ -118,7 +119,6 @@ admin_header("Road Anomaly Detection", "Classify camera footage for accidents an
 
 # =================================================================
 # Workspace: preview (70%) on the left, controls (30%) on the right.
-# The right column is filled first so the preview already shows a newly uploaded file.
 # =================================================================
 with st.container(key="anomaly_workspace"):
     st.markdown(
@@ -351,7 +351,6 @@ if result:
 # =================================================================
 # Anomaly history: every saved detection, one day at a time (read-only).
 # Today's alerts are resolved / dismissed from the Admin Dashboard.
-# A fragment: changing the filters only redraws this section.
 # =================================================================
 HISTORY_TYPES = {"accident": ("🚨 Accident", "accident"), "flooded": ("🌊 Flooded Road", "flooded"),
                  "uncertain": ("❔ Uncertain", "uncertain")}

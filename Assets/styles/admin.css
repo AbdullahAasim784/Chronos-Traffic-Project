@@ -1,10 +1,6 @@
-/* ================================================================
-   Chronos-Traffic | shared ADMIN styles (all admin pages).
-   Loaded after main.css by setup_admin_page(). Includes the sidebar (bottom of this file).
+/* Shared admin styles (all admin pages). Includes the sidebar.
    Page-specific bits live in admin_dashboard.css, historical_analysis.css,
-   model_performance.css and anomaly.css.
-   Gold = brand / structure; blue = comparison lines; red = peak; green = quiet.
-   ================================================================ */
+   model_performance.css and anomaly.css. */
 
 /* ---------- Page chrome ---------- */
 [data-testid="stHeader"] {background:transparent !important;}

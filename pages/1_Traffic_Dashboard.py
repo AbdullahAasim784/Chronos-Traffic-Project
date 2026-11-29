@@ -1,21 +1,18 @@
-"""Public traffic forecast page: route selector, 6-hour outlook, 7-day outlook and map.
-
-The panels themselves live in utils/forecast_ui.py (shared with the Admin Dashboard).
-"""
-from datetime import datetime
-from html import escape
+# Public traffic forecast page: route selector, 6-hour outlook, 7-day outlook and map.
+# The panels themselves live in utils/forecast_ui.py (shared with the Admin Dashboard).
 
 import streamlit as st
 
+from datetime import datetime
+from html import escape
 from utils.api_client import API_ERRORS, fetch
 from utils.formatting import clock, fmt, level
 from utils.forecast_ui import (
     build_intervals, interval_panel, map_note, map_view, picker_row, six_hour_trend, week_outlook,
 )
-from utils.ui import divider, footer, page_header, selectbox, setup_public_page
+from utils.ui import divider, footer, page_header, setup_public_page
 
 setup_public_page("Traffic Forecast", "🚦", "forecast_panels.css", "traffic_dashboard.css")
-
 
 # =================================================================
 # Header: title left; Back to Home and the date / time pill right
@@ -27,9 +24,9 @@ page_header(
 )
 
 
-# =================================================================
+# ===================================
 # Dataset, location and direction
-# =================================================================
+# ===================================
 try:
     datasets = fetch("/datasets")
 except API_ERRORS as exc:
@@ -53,8 +50,6 @@ try:
         st.stop()
     location_by_id = {loc["location_id"]: loc for loc in locations}
 
-    # Route summary left, selectors right. The selectors sit side by side in a wider
-    # column, so they reach into the middle of the page instead of leaving a gap.
     route_col, selectors_col = st.columns([1, 1.25], gap="large", vertical_alignment="center")
     with selectors_col:
         st.markdown(
@@ -63,10 +58,9 @@ try:
             unsafe_allow_html=True,
         )
         location_col, direction_col = st.columns(2, gap="medium")
-        # Options are IDs, and each key includes its parent ID. Changing the location
-        # therefore creates a fresh direction box instead of keeping a stale selection.
+
         with location_col:
-            location_id = selectbox(
+            location_id = st.selectbox(
                 "Select Location:", list(location_by_id),
                 format_func=lambda i: location_by_id[i]["location_name"],
                 key=f"forecast_location_{dataset_id}",
@@ -77,7 +71,7 @@ try:
             st.stop()
         direction_by_id = {d["direction_id"]: d for d in directions}
         with direction_col:
-            direction_id = selectbox(
+            direction_id = st.selectbox(
                 "Select Direction:", list(direction_by_id),
                 format_func=lambda i: direction_by_id[i]["heading"],
                 key=f"forecast_direction_{location_id}",
@@ -109,7 +103,6 @@ divider()
 
 # =================================================================
 # Row above the 6-hour panel: reference text left, Forecast date + time pickers right.
-# Starts at the next Karachi 15-minute slot, or the nearest time this road has forecasts for.
 # =================================================================
 reference = picker_row(times, f"forecast_{direction_id}")
 try:
@@ -130,9 +123,9 @@ divider()
 week_outlook(forecast_by_dt, reference)
 
 
-# =================================================================
-# Map and road insights (70/30). Values come from stored forecasts, not live traffic.
-# =================================================================
+# ================================
+# Map and road insights (70/30). 
+# ================================
 next_record = forecast_by_dt.get(reference) or {}
 next_congestion = next_record.get("congestion") or "Unavailable"
 next_count = fmt(next_record.get("predicted_count"))

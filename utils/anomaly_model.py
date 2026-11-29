@@ -23,14 +23,14 @@ SUSTAINED_SHARE = 0.20         # video: an anomaly must cover 20% of frames to b
 
 # From Models/evaluation_report.txt (update these if you retrain).
 MODEL_METRICS = {
-    "test_images": 864,
-    "correct": 831,
-    "accuracy": 96.06,
-    "macro_f1": 96.27,
+    "test_images": 2139,
+    "correct": 1916,
+    "accuracy": 89.57,
+    "macro_f1": 89.13,
     "per_class": {   # class name: (precision %, recall %)
-        "accident": (99.7, 92.4),
-        "flooded": (96.8, 98.9),
-        "normal": (90.5, 100.0),
+        "accident": (79.9, 88.1),
+        "flooded": (93.0, 85.8),
+        "normal": (95.5, 93.3),
     },
 }
 
