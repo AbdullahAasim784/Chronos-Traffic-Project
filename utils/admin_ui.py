@@ -1,10 +1,7 @@
-"""Building blocks shared by every admin page: page setup, header,
-Dataset -> Location -> Direction selectors, KPI cards, meters and panel headings.
+# Building blocks shared by every admin page: page setup, header, KPI cards, meters and panel headings.
+# All data comes from the FastAPI backend through utils/api_client.py.
 
-All data comes from the FastAPI backend through utils/api_client.py.
-"""
 import html
-
 import streamlit as st
 
 from utils.admin_nav import admin_sidebar, require_admin
@@ -13,17 +10,13 @@ from utils.styles import load_css
 from utils.ui import divider, footer, page_header, selectbox
 
 
-# =================================================================
 # Page setup
-# =================================================================
 def setup_admin_page(page_title, icon, *page_css):
-    """Page config + shared CSS + admin check + sidebar. Call first on every admin page."""
     st.set_page_config(
         page_title=f"Chronos-Traffic | {page_title}", page_icon=icon,
         layout="wide", initial_sidebar_state="expanded",
     )
     load_css("main.css", "admin.css", *page_css)
-    # Remember which page ran last, so a page can tell "just arrived" from "rerun on the same page".
     st.session_state["ct_previous_page"] = st.session_state.get("ct_current_page")
     st.session_state["ct_current_page"] = page_title
     require_admin()
@@ -36,9 +29,7 @@ def footer_and_stop():
     st.stop()
 
 
-# =================================================================
 # Header: eyebrow + gold title + subtitle on the left; Log Out and clock on the right
-# =================================================================
 def admin_header(title, subtitle=None):
     user = st.session_state.get("user") or {}
     name = html.escape(str(user.get("username") or user.get("name") or "Administrator"))
@@ -50,16 +41,8 @@ def admin_header(title, subtitle=None):
         "↪ Log Out", "admin_top_logout", "Home.py", sign_out=True,
     )
 
-
-# =================================================================
 # Overview + Dataset -> Location -> Direction selectors
-# =================================================================
 def route_selectors(prefix, eyebrow):
-    """Draw the overview rows and the three selectors. Returns (dataset, location, direction) dicts.
-
-    Options are IDs; each key includes its parent ID, so a new location gets a fresh direction box.
-    `prefix` keeps each page's selections separate (e.g. "admin", "mp", "ha").
-    """
     try:
         datasets = fetch("/datasets")
     except API_ERRORS as exc:
@@ -129,9 +112,7 @@ def route_selectors(prefix, eyebrow):
     return dataset, location, direction
 
 
-# =================================================================
 # KPI cards (one CSS grid, so all four are the same size)
-# =================================================================
 def kpi_card(icon, label, body, desc):
     return (
         '<div class="ct-admin-kpi">'

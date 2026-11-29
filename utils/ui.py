@@ -1,9 +1,9 @@
-"""Shared UI pieces for every page: divider, footer, header buttons, clock pill, icons and chart styling."""
-from datetime import datetime, timedelta
+# Shared UI pieces for every page: divider, footer, header buttons, clock pill, icons and chart styling.
 
 import plotly.graph_objects as go
 import streamlit as st
 
+from datetime import datetime, timedelta
 from utils.config import BLUE, CHART_NOTE, CHART_TEXT, GOLD, NAVY, SURFACE, now_karachi
 from utils.formatting import clock, fmt
 from utils.styles import load_css
@@ -17,10 +17,7 @@ FOOTER = (
     '<div class="ct-footnote">© 2026 Chronos-Traffic · Bahria University Karachi Campus · Final Year Project</div>'
 )
 
-
-# =================================================================
 # Selectbox whose open list matches its box
-# =================================================================
 CHAR_PX = 7.3          # average width of one character in the option list (Plus Jakarta Sans, 14px)
 LIST_PADDING_PX = 48   # left/right padding of an option row + scrollbar
 MAX_LIST_PX = 560      # never wider than this
@@ -28,15 +25,12 @@ MAX_LIST_PX = 560      # never wider than this
 
 def selectbox(label, options, key, format_func=str, **kwargs):
     """st.selectbox, but the open list is exactly as wide as the box, and only wider when the
-    longest option's text doesn't fit (e.g. long road names in a small box).
+    longest option's text doesn't fit (e.g. long road names in a small box)."""
 
-    Long lists only draw the rows you can see, so the browser can't measure the longest name
-    itself. Instead the width is worked out here from the option texts and applied with a small
-    CSS rule that only targets THIS box's list while it is open."""
     value = st.selectbox(label, options, key=key, format_func=format_func, **kwargs)
     longest = max((len(str(format_func(o))) for o in options), default=0)
     width = min(MAX_LIST_PX, round(longest * CHAR_PX + LIST_PADDING_PX))
-    # .ct-css-only hides the empty element that holds this style (see main.css), so it adds no gap.
+
     st.markdown(
         f'<span class="ct-css-only"></span><style>'
         f'body:has(.st-key-{key} [aria-expanded="true"]) [data-testid="stSelectboxVirtualDropdown"]'
@@ -46,28 +40,24 @@ def selectbox(label, options, key, format_func=str, **kwargs):
     return value
 
 
-# =================================================================
 # Page layout pieces
-# =================================================================
 def setup_public_page(title, icon, *page_css):
+
     """Page config + styles for the public pages (Home, Sign In, Traffic Dashboard).
     Admin pages use setup_admin_page() in utils/admin_ui.py instead."""
+
     st.set_page_config(page_title=f"Chronos-Traffic | {title}", page_icon=icon,
                        layout="wide", initial_sidebar_state="collapsed")
     load_css("main.css", *page_css, public=True)
 
 
 def divider():
-    """Gold-to-blue line between sections."""
     st.markdown('<div class="ct-divider"></div>', unsafe_allow_html=True)
-
 
 def footer():
     st.markdown(FOOTER, unsafe_allow_html=True)
 
-
 def clock_pill(now=None):
-    """Date and time pill shown under the top-right button on each page."""
     now = now or now_karachi()
     return (
         '<div class="ct-clock-wrap"><div class="ct-clock">'
@@ -77,10 +67,6 @@ def clock_pill(now=None):
 
 
 def page_header(title_html, button_label, button_key, target_page, sign_out=False):
-    """Title block on the left; a red pill button and the date/time pill on the right, then a divider.
-
-    Used by the Traffic Dashboard (Back to Home) and every admin page (Log Out).
-    """
     left, right = st.columns([3, 2], vertical_alignment="top")
     with left:
         st.markdown(title_html, unsafe_allow_html=True)
@@ -94,10 +80,7 @@ def page_header(title_html, button_label, button_key, target_page, sign_out=Fals
     divider()
 
 
-# =================================================================
-# Line icons (Tabler Icons, MIT licence) embedded as SVG, so they work offline.
-# Colour comes from CSS (currentColor).
-# =================================================================
+# Line icons 
 _SVG = ('<svg class="ct-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" '
         'stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{}</svg>')
 ICONS = {
@@ -131,11 +114,9 @@ ICONS = {
 }
 
 
-# =================================================================
-# Plotly helpers (same dark look on every chart)
-# =================================================================
+# Plotly helpers 
 def chart_layout(fig, height, y_title, x_axis):
-    """Dark, transparent chart with a faint gold plot area, gold hover border and no mode bar."""
+    # Dark, transparent chart with a faint gold plot area, gold hover border and no mode bar.
     fig.update_layout(
         height=height, margin=dict(l=10, r=10, t=30, b=10),
         paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(245,189,87,0.03)",
@@ -149,7 +130,7 @@ def chart_layout(fig, height, y_title, x_axis):
 
 
 def gold_area(**kwargs):
-    """Gold line with a fill that fades downward (flat light fill on Plotly older than 5.20)."""
+    # Gold line with a fill that fades downward
     try:
         return go.Scatter(**kwargs, fill="tozeroy", fillgradient=dict(
             type="vertical", colorscale=[[0, "rgba(245,189,87,0)"], [1, "rgba(245,189,87,0.22)"]]))
@@ -183,14 +164,10 @@ def average_line(fig, value):
     )
 
 
-# =================================================================
 # Stat cards under a chart (styles: .ct-chart-stats in admin.css)
-# =================================================================
 def stat(label, value, note, cls=""):
-    """One card: small label, big value (cls = peak / quiet / gold for colour), note underneath."""
     return f'<div><span>{label}</span><strong class="{cls}">{value}</strong><small>{note}</small></div>'
 
 
 def chart_stats(*cards):
-    """Row of stat cards built with stat()."""
     st.markdown(f'<div class="ct-chart-stats">{"".join(cards)}</div>', unsafe_allow_html=True)

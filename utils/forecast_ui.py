@@ -1,8 +1,7 @@
-"""Shared forecast UI for the public Traffic Dashboard and the Admin Dashboard.
+# Shared forecast UI for the public Traffic Dashboard and the Admin Dashboard.
+# Both pages call these functions, so the 6-hour panel, the 7-day outlook and the map look and behave the same everywhere.
+# Styles: Assets/styles/forecast_panels.css.
 
-Both pages call these functions, so the 6-hour panel, the 7-day outlook and the map
-look and behave the same everywhere. Styles: Assets/styles/forecast_panels.css.
-"""
 import base64
 from datetime import datetime, timedelta
 from html import escape
@@ -24,20 +23,12 @@ SLIDE_STEP = 8       # slots moved per arrow click (set to 1 to move one interva
 OUTLOOK_SLOTS = 25   # 6 hours of 15-minute intervals (inclusive)
 
 
-# =================================================================
 # Forecast date / time picker
-# =================================================================
 def _minutes(t):
     return t.hour * 60 + t.minute
 
 
 def default_reference(times):
-    """Starting forecast time for the date/time picker. Returns (reference, note).
-
-    Uses the next Karachi 15-minute slot on the earliest day that has a forecast at that time.
-    If no day has that time (e.g. Karachi data covers 8 AM-3 PM and it is now 4 PM),
-    it snaps to the nearest time that does exist and explains why in `note`.
-    """
     times = sorted(times)
     now = karachi_naive()
     slot = (now.replace(second=0, microsecond=0) + timedelta(minutes=15 - now.minute % 15)).time()
@@ -53,11 +44,6 @@ def default_reference(times):
 
 
 def forecast_picker(times, key, date_col, time_col):
-    """Forecast date (calendar) + time (15-minute steps) pickers. Returns (reference, note).
-
-    If the chosen date/time has no forecast (outside the data's hours or dates),
-    the nearest available forecast time is used and `note` says so.
-    """
     times = sorted(times)
     available = set(times)
     default, default_note = default_reference(times)
@@ -82,7 +68,6 @@ def forecast_picker(times, key, date_col, time_col):
 
 
 def reference_caption(reference, note=None):
-    """'Forecast reference: ...' line shown above the 6-hour panel (left side)."""
     return (
         f'<div class="ct-ref-caption">Forecast reference: <strong>{reference:%a, %d %b %Y} · {clock(reference)}</strong>'
         " · Stored predictions, not live traffic.</div>"
@@ -91,9 +76,6 @@ def reference_caption(reference, note=None):
 
 
 def picker_row(times, key):
-    """Row above the 6-hour panel: reference caption left, Forecast date + time pickers right.
-    Starts at the next Karachi 15-minute slot, or the nearest time this road has forecasts for.
-    Returns the chosen reference datetime."""
     note_col, date_col, time_col = st.columns([2.6, 1, 1], gap="medium", vertical_alignment="bottom")
     reference, note = forecast_picker(times, key, date_col, time_col)
     with note_col:
@@ -103,18 +85,13 @@ def picker_row(times, key):
 
 @st.cache_data(show_spinner=False)
 def icon_data_uri(path_str):
-    """Inline the road icon so it sits in the same HTML block as the count."""
     path = Path(path_str)
     if not path.is_file():
         return None
     return "data:image/png;base64," + base64.b64encode(path.read_bytes()).decode()
 
-
-# =================================================================
 # 6-hour outlook
-# =================================================================
 def build_intervals(forecast_by_dt, reference):
-    """Quarter-hour slots from the reference time, plus peak and quietest slot."""
     intervals = []
     for i in range(OUTLOOK_SLOTS):
         target = reference + timedelta(minutes=15 * i)
@@ -136,7 +113,6 @@ def build_intervals(forecast_by_dt, reference):
 
 
 def six_hour_trend(valid):
-    """Compare first and last available values. Direction of change, not live traffic."""
     if len(valid) < 2:
         return "Unavailable", "unavailable", "—", "Not enough forecasts to compare"
     first, last = float(valid[0]["value"]), float(valid[-1]["value"])
@@ -152,7 +128,7 @@ def six_hour_trend(valid):
 
 
 def _shift_slots(state_key, delta, max_start):
-    """Arrow callback: move the window and remember the direction for the slide animation."""
+    # Arrow callback: move the window and remember the direction for the slide animation.
     current = st.session_state.get(state_key, 0)
     st.session_state[state_key] = max(0, min(max_start, current + delta))
     st.session_state["slide_dir"] = "next" if delta > 0 else "prev"
@@ -160,7 +136,6 @@ def _shift_slots(state_key, delta, max_start):
 
 
 def _unit(value):
-    """Small "veh" after a count, like °C after a temperature."""
     return '<span class="ct-veh">veh</span>' if value is not None and value == value else ""
 
 
@@ -184,8 +159,7 @@ def _slot_html(item, is_current, offset, total, slide_dir, tick):
 
 @st.fragment
 def interval_panel(intervals, peak, quiet, state_key, reference=None):
-    """The 6-hour panel. A fragment: arrow clicks rerun only this panel.
-    `reference` adds the Forecast date / Forecast time block next to the count."""
+    # The 6-hour panel.
     first = intervals[0] if intervals else None
 
     with st.container(key="forecast_interval_panel"):
@@ -266,10 +240,7 @@ def interval_panel(intervals, peak, quiet, state_key, reference=None):
             )
 
 
-# =================================================================
 # 7-day outlook: same clock time on each of the next seven days.
-# A missing record stays "Unavailable"; dates are never shifted to fill gaps.
-# =================================================================
 def week_outlook(forecast_by_dt, reference):
     days = []
     for day_offset in range(7):
@@ -297,10 +268,7 @@ def week_outlook(forecast_by_dt, reference):
         unsafe_allow_html=True,
     )
 
-
-# =================================================================
 # Map: marker coloured by the next stored forecast (not live traffic).
-# =================================================================
 def build_map(lat, lon, place, heading, reference, record):
     lat, lon = float(lat), float(lon)
     record = record or {}
@@ -333,9 +301,7 @@ def build_map(lat, lon, place, heading, reference, record):
     ).add_to(traffic_map)
     return traffic_map
 
-
 def map_view(location, heading, reference, record, key):
-    """Folium map for one road (or a note when coordinates are missing). Never reruns the page."""
     lat, lon = location.get("latitude"), location.get("longitude")
     if lat is None or lon is None or lat != lat or lon != lon:   # missing or NaN
         st.info("Map coordinates are unavailable for this location.")
@@ -344,7 +310,6 @@ def map_view(location, heading, reference, record, key):
         build_map(lat, lon, location["location_name"], heading, reference, record),
         height=420, use_container_width=True, returned_objects=[], key=key,
     )
-
 
 def map_note():
     st.markdown(

@@ -1,17 +1,14 @@
-"""Frontend settings: paths, backend URL, time zone and theme colours.
+#Frontend settings: paths, backend URL, time zone and theme colours is defined once for the whole app.
+# The frontend never imports from backend/ and never opens the database:
+# All data comes from the FastAPI backend at API_BASE_URL (see utils/api_client.py).
 
-Every page and helper imports from here, so a path, colour or constant
-is defined once for the whole app.
-"""
 import os
 from datetime import datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
-# The frontend never imports from backend/ and never opens the database:
-# all data comes from the FastAPI backend at API_BASE_URL (see utils/api_client.py).
 
-# ---------- Paths ----------
+# Paths
 ROOT = Path(__file__).resolve().parent.parent
 STYLES_DIR = ROOT / "Assets" / "styles"
 ICONS_DIR = ROOT / "Assets" / "icons"
@@ -19,9 +16,8 @@ MODELS_DIR = ROOT / "Models"
 # Camera/camera001_Karsaz_Rd, camera002_..., works whether the folder is named "Camera" or "camera"
 CAMERA_DIR = next((ROOT / n for n in ("Camera", "camera") if (ROOT / n).is_dir()), ROOT / "Camera")
 
-# ---------- Backend ----------
+# Backend 
 def _setting(name, default):
-    """Environment variable first, then .streamlit/secrets.toml (Streamlit Cloud), then the default."""
     if os.getenv(name):
         return os.getenv(name)
     try:
@@ -31,29 +27,27 @@ def _setting(name, default):
         return default
 
 
-# On your PC: FastAPI running locally. Online: set API_BASE_URL to the backend's address.
+# On local PC: FastAPI running locally. Online: set API_BASE_URL to the backend's address.
 API_BASE_URL = str(_setting("API_BASE_URL", "http://127.0.0.1:8000")).rstrip("/")
-API_TIMEOUT = 30            # seconds (a sleeping free-tier backend can take a while to wake up)
-# Running online (backend not on this PC): the anomaly page shows an upload box,
-# because the Windows file dialog only works on your own PC.
+API_TIMEOUT = 30     
 HOSTED = not API_BASE_URL.startswith(("http://127.0.0.1", "http://localhost"))
 
-# ---------- Time ----------
+# Time
 KARACHI = ZoneInfo("Asia/Karachi")
 INTERVALS_PER_DAY = 96              # 24 h of 15-minute records
 
 
 def now_karachi():
-    """Current Karachi time (timezone-aware), for display."""
+    # Current Karachi time (timezone-aware), for display.
     return datetime.now(KARACHI)
 
 
 def karachi_naive():
-    """Current Karachi time without timezone info, to compare with the stored text times."""
+    # Current Karachi time without timezone info, to compare with the stored text times.
     return now_karachi().replace(tzinfo=None)
 
 
-# ---------- Theme colours (Assets/styles/main.css uses the same values) ----------
+# Theme colours (Assets/styles/main.css uses the same values)
 GOLD = "#f5bd57"     # brand, recorded / actual values
 BLUE = "#60a5fa"     # predicted values, second line in comparisons
 RED = "#f17b83"      # peak, busiest, high congestion, accident

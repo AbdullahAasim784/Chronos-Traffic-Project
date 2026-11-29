@@ -1,20 +1,16 @@
-"""Road anomaly CNN: loading the model, classifying an image or a video, and how each class is shown.
+# Road anomaly CNN, Used by pages/4_Road_Anomaly_Detection.py.
 
-Used by pages/4_Road_Anomaly_Detection.py. TensorFlow and OpenCV are imported inside the
-functions, so the page opens fast and they only load when Analyze is pressed.
-"""
 import json
 import re
-from pathlib import Path
-
 import numpy as np
 import pandas as pd
 import streamlit as st
 
+from pathlib import Path
 from utils.config import AMBER, GREEN, GREY, MODELS_DIR, RED, SKY
 
 MODEL_PATH = MODELS_DIR / "traffic_anomaly_detection.keras"
-CLASS_NAMES_PATH = MODELS_DIR / "class_names.json"   # same order the model was trained with
+CLASS_NAMES_PATH = MODELS_DIR / "class_names.json"   
 IMAGE_TYPES = (".jpg", ".jpeg", ".png", ".webp", ".bmp")
 VIDEO_TYPES = (".mp4", ".mov", ".avi", ".mkv", ".webm", ".m4v")
 
@@ -59,12 +55,10 @@ def style(name):
         "action": "Monitor traffic and alert authorities.", "color": AMBER})
 
 
-# =================================================================
 # Helpers
-# =================================================================
 @st.cache_resource(show_spinner=False)
 def load_model():
-    import tensorflow as tf  # imported here, so the page opens fast and TF loads only on Analyze
+    import tensorflow as tf  # imported here, for faster loading
     return tf.keras.models.load_model(MODEL_PATH)
 
 
@@ -74,11 +68,11 @@ def class_names():
 
 
 def predict_image(path):
-    """Same as training: RGB, 224x224, raw 0-255 values. The model's own Rescaling layer maps them to [-1, 1]."""
+    # Same as training: RGB, 224x224, raw 0-255 values. The model's own Rescaling layer maps them to [-1, 1].
     import tensorflow as tf
     # bilinear resize = same as image_dataset_from_directory used in training
     img = tf.keras.utils.load_img(path, target_size=IMG_SIZE, interpolation="bilinear")  # RGB (drops PNG alpha)
-    arr = tf.keras.utils.img_to_array(img)[None, ...]                 # NO /255 here
+    arr = tf.keras.utils.img_to_array(img)[None, ...]                                    # NO /255 here
     probs = load_model().predict(arr, verbose=0)[0]
     names = class_names()
     top = int(probs.argmax())
@@ -92,10 +86,8 @@ def predict_image(path):
 
 
 @st.cache_data(show_spinner=False, max_entries=10)
-def analyse_video(path, modified):  # "modified" makes the cache refresh if the file changes
-    """Like the Colab video test: 4 frames/s, BGR->RGB, 224x224, raw 0-255,
-    1-second rolling average, 60% threshold, an anomaly verdict needs 20% of frames.
-    Returns the same fields as predict_image, so both show the same result card."""
+def analyse_video(path, modified): 
+    # Same Colab video test: 4 frames/s, BGR->RGB, 224x224, raw 0-255, 60% threshold, an anomaly verdict needs 20% of frames.
     import cv2
 
     names = class_names()
@@ -111,7 +103,7 @@ def analyse_video(path, modified):  # "modified" makes the cache refresh if the 
             break
         if idx % step == 0:
             rgb = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)                     # OpenCV reads BGR; model wants RGB
-            batch.append(cv2.resize(rgb, IMG_SIZE).astype("float32"))         # NO /255 here
+            batch.append(cv2.resize(rgb, IMG_SIZE).astype("float32"))        # NO /255 here
         idx += 1
     cap.release()
     if not batch:
@@ -135,8 +127,6 @@ def analyse_video(path, modified):  # "modified" makes the cache refresh if the 
     else:
         verdict = "uncertain"
 
-    # Confidence = average probabilities over the frames that gave the verdict
-    # (all frames if uncertain), so the card and the chart match, just like for images.
     segment = labels == verdict if verdict != "uncertain" else np.ones(len(labels), bool)
     avg = smooth[segment].mean()
     top = str(avg.idxmax())
@@ -150,7 +140,6 @@ def analyse_video(path, modified):  # "modified" makes the cache refresh if the 
 
 
 def camera_info(path):
-    """'Camera/camera001_KarsazRd/frame.jpg' -> (1, 'Karsaz Rd'). (None, None) if not from a camera folder."""
     for folder in Path(path).parents:
         match = re.match(r"camera0*(\d+)_(.+)", folder.name, re.IGNORECASE)
         if match:
