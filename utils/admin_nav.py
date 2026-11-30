@@ -3,7 +3,7 @@ import streamlit as st
 
 # Only these pages appear in the admin sidebar.
 ADMIN_PAGES = [
-    ("pages/7_Admin_Dashboard.py", "Admin Dashboard", "📊"),
+    ("pages/6_Admin_Dashboard.py", "Admin Dashboard", "📊"),
     ("pages/3_Model_Performance.py", "Model Performance", "🎯"),
     ("pages/2_Historical_Analysis.py", "Historical Data", "🗄️"),
     ("pages/4_Road_Anomaly_Detection.py", "Road Anomaly Detection", "🚨"),
@@ -16,7 +16,7 @@ def require_admin():
     if not signed_in or user.get("role") != "admin":
         st.error("Administrator sign-in required.")
         if st.button("Go to Sign In"):
-            st.switch_page("pages/6_Sign_In.py")
+            st.switch_page("pages/5_Sign_In.py")
         st.stop()
 
 

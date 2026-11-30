@@ -8,6 +8,7 @@ from pathlib import Path
 import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
+import streamlit.components.v1 as components
 
 from utils.admin_ui import admin_header, setup_admin_page
 from utils.anomaly_model import (
@@ -223,6 +224,7 @@ with st.container(key="anomaly_workspace"):
                     except API_ERRORS as exc:
                         result["log"] = ("error", str(exc))
                     st.session_state["anomaly_result"] = result
+                    st.session_state["scroll_to_result"] = True
 
     with preview_col:
         with st.container(key="anomaly_preview"):
@@ -346,6 +348,20 @@ if result:
         with chart_col, st.container(key="anomaly_chart_card"):
             st.plotly_chart(bar_chart(result["probs"], result["top"], "Confidence by class"),
                             use_container_width=True, config={"displayModeBar": False})
+
+    # Jump straight to the result so the user doesn't have to scroll down after Analyze.
+    if st.session_state.pop("scroll_to_result", False):
+        components.html(
+            """
+            <script>
+            setTimeout(function () {
+                const panel = window.parent.document.querySelector('.st-key-anomaly_result_panel');
+                if (panel) panel.scrollIntoView({behavior: 'smooth', block: 'start'});
+            }, 200);
+            </script>
+            """,
+            height=0,
+        )
 
 
 # =================================================================
