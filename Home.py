@@ -19,7 +19,7 @@ with brand_col:
 
 with signin_col:
     if st.button("Sign In", key="signin", use_container_width=True):
-        st.switch_page("pages/6_Sign_In.py")
+        st.switch_page("pages/5_Sign_In.py")
 
 
 # Main Title

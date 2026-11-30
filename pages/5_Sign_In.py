@@ -9,7 +9,7 @@ setup_public_page("Sign In", "🔐", "signin.css")
 
 # Already signed in as admin: skip straight to the dashboard.
 if st.session_state.get("authenticated") and (st.session_state.get("user") or {}).get("role") == "admin":
-    st.switch_page("pages/7_Admin_Dashboard.py")
+    st.switch_page("pages/6_Admin_Dashboard.py")
 
 
 # Back to Home
@@ -53,7 +53,7 @@ with st.container(key="signin_wrap"):
                     st.session_state["authenticated"] = True
                     st.session_state["user"] = user
                     st.session_state["token"] = token   # sent with every admin request
-                    st.switch_page("pages/7_Admin_Dashboard.py")
+                    st.switch_page("pages/6_Admin_Dashboard.py")
                 else:
                     st.error("Invalid username or password.")
 
